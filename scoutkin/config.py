@@ -77,7 +77,11 @@ DEFAULTS: dict = {
         "autostart": False,
         "per_tick": {"discover": 1, "crawl": 5, "score": 5, "draft": 5, "send": 10},
     },
-    "dashboard": {"host": "127.0.0.1", "port": 8765},
+    "dashboard": {
+        "host": "127.0.0.1",
+        "port": 8765,
+        "goals": {"emails_sent": 100, "replies": 20, "meetings": 5},  # targets for the overview progress bars
+    },
     "data_dir": "data",
 }
 

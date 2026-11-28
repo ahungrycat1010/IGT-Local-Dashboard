@@ -89,5 +89,9 @@ agent:
 dashboard:
   host: 127.0.0.1
   port: 8765
+  goals:                      # targets for the overview progress bars
+    emails_sent: 100
+    replies: 20
+    meetings: 5
 
 data_dir: data

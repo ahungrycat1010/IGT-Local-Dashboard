@@ -48,6 +48,8 @@ def create_app(agent: Agent) -> FastAPI:
             "llm_provider": agent.llm.provider, "model": agent.llm.model, "llm_calls": agent.llm.calls,
             "meetings": db.q("SELECT id, name, meeting_time FROM prospects WHERE status='meeting_booked' ORDER BY updated_at DESC"),
             "in_window": agent.in_window(),
+            "meetings_booked": counts.get("meeting_booked", 0),
+            "goals": cfg["dashboard"].get("goals", {}),
         }
 
     @app.get("/api/events")

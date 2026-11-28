@@ -27,7 +27,7 @@ discover ─▶ read site ─▶ score ─▶ draft ─▶ pre-send checks ─�
 | **Replies** | Reads your inbox over IMAP and matches replies to prospects by email headers. It classifies what they meant (wants a meeting, proposes a time, question, objection, not now, referral, not interested, unsubscribe, out of office, bounce) and writes it as one plain sentence. |
 | **Converse** | Drafts the next reply for that intent: offers times or your booking link, accepts a proposed time, answers questions without inventing facts, or backs off politely. Unsubscribes and "no thanks" go on the suppression list for good. Bounces are suppressed too. |
 | **Follow up** | Optional follow-ups after N days with no reply, up to a maximum you set. These need your approval too, and any reply cancels them. |
-| **Dashboard** | A local web page with a live activity feed, pipeline counts, the approval queue, prospect details (score, reasons, specific detail, full conversation), meetings booked, your template and the ban list. |
+| **Dashboard** | A local web page under a drifting WebGL cloud sky. Scoutkin waves hello in the middle, and three ladybugs fly around carrying the links to **Overview** (progress bars toward your goals for emails sent, replies and meetings, plus a pie chart of the three), **Prospects** and **Approvals**, all on one page. Overview also has a live activity feed and the pipeline. Goals are set in `dashboard.goals`. |
 
 ### The pre-send checks
 
