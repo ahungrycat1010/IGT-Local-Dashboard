@@ -54,44 +54,52 @@ button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
 
 /* ---------- hero with Scoutkin ---------- */
-.hero{position:relative;z-index:1;min-height:min(64vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px 8px}
-.mascot{position:relative;width:min(280px,60vw);aspect-ratio:720/998;filter:drop-shadow(0 18px 18px rgba(20,40,80,.20))}
+.hero{position:relative;z-index:1;min-height:calc(100svh - 80px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 16px 96px;overflow:hidden}
+.mascot{position:relative;z-index:2;width:min(560px,86vw,50svh);aspect-ratio:900/1072;filter:drop-shadow(0 22px 22px rgba(20,40,80,.22))}
 .mascot .body-bob{position:absolute;inset:0;transform-origin:50% 100%;animation:bob 7s ease-in-out infinite}
 .mascot img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 /* the arm layer sits behind the body so the sleeve hides the joint; it pivots at the cuff */
-.mascot .arm{transform-origin:75.1% 39.03%;animation:wave 7s ease-in-out infinite}
+.mascot .arm{transform-origin:79.87% 41.77%;animation:wave 7s ease-in-out infinite}
 @keyframes wave{
   0%{transform:rotate(0deg)}
   25%{transform:rotate(12deg)}
   75%{transform:rotate(-10deg)}
   100%{transform:rotate(0deg)}
 }
-@keyframes bob{0%,100%{transform:rotate(0deg)}25%{transform:rotate(1.2deg)}75%{transform:rotate(-1deg)}}
-.hello{margin-top:6px;font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 16px rgba(10,40,90,.35)}
+@keyframes bob{0%,100%{transform:rotate(0deg)}25%{transform:rotate(1deg)}75%{transform:rotate(-.8deg)}}
+.hello{position:relative;z-index:2;margin-top:4px;font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 4px rgba(10,40,90,.35),0 2px 18px rgba(10,40,90,.45)}
 .hello span{color:#ffd9b8}
-.tag{color:#fff;opacity:.92;text-shadow:0 1px 10px rgba(10,40,90,.35);font-size:15px;max-width:520px}
+.tag{position:relative;z-index:2;color:#fff;text-shadow:0 1px 6px rgba(10,40,90,.45);font-size:15px;max-width:540px;margin-top:6px;padding:8px 16px;border-radius:14px;background:rgba(30,70,140,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
-/* ---------- ladybugs ---------- */
-.bug{position:fixed;left:0;top:0;z-index:40;display:flex;flex-direction:column;align-items:center;gap:0;will-change:transform;pointer-events:none;user-select:none;-webkit-user-select:none}
+/* ---------- ladybugs (Higgsfield art, two frames: wings closed / open) ---------- */
+#bugs{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bug{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform;pointer-events:none;user-select:none;-webkit-user-select:none}
 .bug .pill{pointer-events:auto}
-.bug svg{width:58px;height:58px;overflow:visible;transition:transform .5s ease}
-.bug .elytra{transform-box:fill-box;transition:transform .18s ease}
-.bug .el-l{transform-origin:100% 0%}
-.bug .el-r{transform-origin:0% 0%}
-.bug .hw{opacity:0;transform-box:fill-box;transition:opacity .12s}
-.bug .hw-l{transform-origin:100% 10%}
-.bug .hw-r{transform-origin:0% 10%}
-.bug.flutter .el-l{transform:rotate(-28deg)}
-.bug.flutter .el-r{transform:rotate(28deg)}
-.bug.flutter .hw{opacity:.85;animation:flap .09s linear infinite alternate}
-@keyframes flap{from{transform:scale(1,1)}to{transform:scale(1,.35)}}
-.bug .threads{width:44px;height:12px;display:block}
+.bug .sprite{position:relative;width:118px;aspect-ratio:360/202;filter:drop-shadow(0 8px 8px rgba(20,40,80,.22))}
+.bug .sprite img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
+.bug .sprite .open{opacity:0}
+.bug.open .sprite .open{opacity:1}
+.bug.open .sprite .closed{opacity:0}
+.bug .threads{width:44px;height:10px;display:block;margin-top:-6px}
 .pill{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);box-shadow:0 6px 16px rgba(20,40,80,.18);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
-.pill .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--series-2);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.pill .badge,.tabs .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--series-2);color:#fff;font-size:11px;line-height:18px;text-align:center}
 .bug.active .pill{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
+/* ---------- scroll arrow ---------- */
+#arrow{position:fixed;left:50%;bottom:22px;z-index:45;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,80,.25);transition:background .2s}
+#arrow:hover{background:rgba(255,255,255,.38)}
+#arrow svg{width:26px;height:26px;transition:transform .35s ease}
+#arrow.up svg{transform:rotate(180deg)}
+#arrow.up{background:var(--accent);border-color:#fff;color:var(--accent-ink)}
+#arrow.up:hover{background:var(--accent);filter:brightness(1.08)}
+#arrow.landing{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.tabs{position:sticky;top:84px;z-index:20;display:flex;gap:6px;width:max-content;max-width:100%;margin:0 auto 14px;padding:5px;border-radius:999px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:650;border:0;background:none;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--accent);color:var(--accent-ink)}
+
 /* ---------- content ---------- */
-main{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:0 16px 80px}
+main{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:24px 16px 110px;min-height:100svh;scroll-margin-top:72px}
 .banner{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);margin-bottom:10px;font-size:13px}
 .section-title{display:flex;align-items:baseline;gap:10px;margin:8px 4px 12px;color:#fff;text-shadow:0 1px 10px rgba(10,40,90,.35)}
 .section-title h1{font-size:22px;margin:0}
@@ -164,11 +172,12 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
 
 @media (max-width:600px){
   .ev{grid-template-columns:52px 1fr}.ev .s{display:none}
-  .bug svg{width:46px;height:46px}
+  .bug .sprite{width:92px}
   header{top:8px}
 }
 @media (prefers-reduced-motion:reduce){
   .mascot .arm,.mascot .body-bob{animation-duration:14s}
+  #arrow.landing{animation:none}
   .fill{transition:none}
 }
 </style>
@@ -185,21 +194,29 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
   <button class="btn" id="setbtn" title="Settings, template and ban list" aria-label="Settings">⚙</button>
 </header>
 
-<section class="hero" aria-label="Scoutkin">
+<section class="hero" id="landing" aria-label="Scoutkin">
   <div class="mascot" role="img" aria-label="Scoutkin waving hello">
     <div class="body-bob">
-      <img class="arm" src="/static/scoutkin-arm.webp" alt="" width="720" height="998">
-      <img class="body" src="/static/scoutkin-body.webp" alt="" width="720" height="998">
+      <img class="arm" src="/static/scoutkin-arm.webp" alt="" width="900" height="1072">
+      <img class="body" src="/static/scoutkin-body.webp" alt="" width="900" height="1072">
     </div>
   </div>
   <div class="hello">Hi, I'm <span>Scoutkin</span></div>
   <div class="tag">I find local businesses that fit what you sell, write to them, and keep every email waiting for your OK.</div>
+  <!-- three ladybugs carrying the navigation pills; they live on the landing page -->
+  <div id="bugs"></div>
 </section>
 
-<!-- three ladybugs carrying the navigation pills -->
-<div id="bugs"></div>
+<button id="arrow" class="landing" aria-label="Go to the dashboards">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+</button>
 
 <main id="panel">
+  <nav class="tabs glass" aria-label="Dashboards">
+    <button data-section="overview">Overview</button>
+    <button data-section="prospects">Prospects</button>
+    <button data-section="approvals">Approvals <span class="badge pill-badge" hidden>0</span></button>
+  </nav>
   <div id="banners"></div>
 
   <section id="overview" data-title="Overview">
@@ -351,71 +368,80 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
 })();
 
 /* =====================================================================
-   2. Ladybugs carrying the navigation pills
+   2. Ladybugs (Higgsfield art) carrying the navigation pills.
+      They live on the landing page and change spots by flying across Scoutkin.
    ===================================================================== */
 const SECTIONS = [["overview", "Overview"], ["prospects", "Prospects"], ["approvals", "Approvals"]];
-const bugSVG = `
-<svg viewBox="-32 -36 64 72" aria-hidden="true">
-  <g class="legs" stroke="#1d1d1d" stroke-width="2.4" stroke-linecap="round">
-    <path d="M-14 -6 l-12 -6 M-15 4 l-13 2 M-13 14 l-11 9 M14 -6 l12 -6 M15 4 l13 2 M13 14 l11 9"/>
-  </g>
-  <ellipse class="hw hw-l" cx="-15" cy="6" rx="12" ry="22" fill="rgba(220,235,255,.85)" stroke="rgba(120,140,170,.6)" stroke-width="1"/>
-  <ellipse class="hw hw-r" cx="15" cy="6" rx="12" ry="22" fill="rgba(220,235,255,.85)" stroke="rgba(120,140,170,.6)" stroke-width="1"/>
-  <ellipse cx="0" cy="4" rx="17" ry="21" fill="#1d1d1d"/>
-  <g class="elytra el-l"><path d="M0 -16 C-14 -16 -19 -4 -19 6 C-19 18 -10 26 0 26 Z" fill="#e23b2e"/>
-    <g fill="#1d1d1d"><circle cx="-9" cy="-4" r="3.6"/><circle cx="-11" cy="10" r="3.2"/><circle cx="-5" cy="18" r="2.6"/></g></g>
-  <g class="elytra el-r"><path d="M0 -16 C14 -16 19 -4 19 6 C19 18 10 26 0 26 Z" fill="#e23b2e"/>
-    <g fill="#1d1d1d"><circle cx="9" cy="-4" r="3.6"/><circle cx="11" cy="10" r="3.2"/><circle cx="5" cy="18" r="2.6"/></g></g>
-  <path d="M0 -16 V26" stroke="#1d1d1d" stroke-width="1.6"/>
-  <ellipse cx="0" cy="-20" rx="10" ry="7.5" fill="#1d1d1d"/>
-  <circle cx="-4.5" cy="-23" r="2" fill="#fff"/><circle cx="4.5" cy="-23" r="2" fill="#fff"/>
-  <path d="M-4 -27 q-5 -7 -9 -6 M4 -27 q5 -7 9 -6" stroke="#1d1d1d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-</svg>
-<svg class="threads" viewBox="0 0 44 12" aria-hidden="true"><path d="M14 0 L18 12 M30 0 L26 12" stroke="#1d1d1d" stroke-width="1.4" stroke-linecap="round"/></svg>`;
-
 const bugs = [];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const hero = document.getElementById("landing");
+const mascotEl = document.querySelector(".mascot");
 
-function bounds() {
-  const w = innerWidth, h = innerHeight;
-  return {x0: 16, x1: Math.max(40, w - 130), y0: 76, y1: Math.max(120, h - 110)};
+function bugSize() { const e = bugs[0] && bugs[0].el; return e ? {w: e.offsetWidth, h: e.offsetHeight} : {w: 120, h: 110}; }
+function bounds() {   // top-left positions that keep the whole bug + pill inside the landing page
+  const {w, h} = bugSize();
+  return {x0: 8, x1: Math.max(8, hero.clientWidth - w - 8), y0: 8, y1: Math.max(8, hero.clientHeight - h - 90)};
 }
-function randomSpot() { const b = bounds(); return {x: rand(b.x0, b.x1), y: rand(b.y0, b.y1)}; }
+function overScoutkin() {   // the top-left position that puts a bug's body over Scoutkin's middle
+  const hr = hero.getBoundingClientRect(), m = mascotEl.getBoundingClientRect(), {w} = bugSize();
+  return {x: m.left - hr.left + m.width / 2 - w / 2, y: m.top - hr.top + m.height * 0.42 - 40};
+}
+
+// wing beats: swap between the wings-closed and wings-open frames
+function beat(b, times, every) {
+  clearInterval(b.beatTimer);
+  let n = 0;
+  b.beatTimer = setInterval(() => {
+    b.el.classList.toggle("open");
+    if (++n >= times) { clearInterval(b.beatTimer); b.el.classList.remove("open"); }
+  }, every);
+}
 
 SECTIONS.forEach(([id, label], i) => {
   const el = document.createElement("div");
   el.className = "bug";
-  el.innerHTML = bugSVG + `<button class="pill" data-section="${id}">${label}${id === "approvals" ? ' <span class="badge" id="qbadge" hidden>0</span>' : ""}</button>`;
+  el.innerHTML = `
+    <div class="sprite"><img class="closed" src="/static/ladybug-closed.webp" alt=""><img class="open" src="/static/ladybug-open.webp" alt=""></div>
+    <svg class="threads" viewBox="0 0 44 10" aria-hidden="true"><path d="M15 0 L19 10 M29 0 L25 10" stroke="#1d1d1d" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <button class="pill" data-section="${id}">${label}${id === "approvals" ? ' <span class="badge" id="qbadge" hidden>0</span>' : ""}</button>`;
   document.getElementById("bugs").appendChild(el);
-  const w = innerWidth, h = innerHeight;
-  const home = [{x: w * .12, y: h * .22}, {x: w * .78, y: h * .2}, {x: w * .7, y: h * .62}][i];
-  const b = {el, svg: el.querySelector("svg"), x: home.x, y: home.y, phase: rand(0, 6.28), flight: null,
-             paused: false, angle: 0, nextFlight: performance.now() + rand(3000, 9000) + i * 1500};
-  el.style.transform = `translate(${b.x}px, ${b.y}px)`;  // place it before the first frame so it never sits at 0,0
+  const b = {el, sprite: el.querySelector(".sprite"), x: 0, y: 0, phase: rand(0, 6.28), flight: null, paused: false,
+             angle: 0, nextFlight: performance.now() + 3500 + i * 3200 + rand(0, 2000), beatTimer: null};
   const pill = el.querySelector(".pill");   // only the pill takes the pointer, so the bug never blocks clicks
   pill.addEventListener("pointerenter", () => b.paused = true);
   pill.addEventListener("pointerleave", () => b.paused = false);
   el.addEventListener("focusin", () => b.paused = true);
   el.addEventListener("focusout", () => b.paused = false);
-  el.querySelector(".pill").addEventListener("click", () => go(id, true));
+  pill.addEventListener("click", () => go(id, true));
   bugs.push(b);
-  // flutter the wings every 2 seconds (staggered per bug)
-  setTimeout(() => {
-    const flutter = () => { el.classList.add("flutter"); setTimeout(() => { if (!b.flight) el.classList.remove("flutter"); }, 650); };
-    flutter(); setInterval(flutter, 2000);
-  }, i * 650);
+  // flutter every 2 seconds (staggered per bug)
+  setTimeout(() => { const f = () => { if (!b.flight) beat(b, 8, 75); }; f(); setInterval(f, 2000); }, i * 650);
 });
 
+function placeHome() {
+  const bb = bounds(), w = bb.x1 - bb.x0, h = bb.y1 - bb.y0;
+  [[.06, .12], [.9, .1], [.86, .78]].forEach(([fx, fy], i) => { bugs[i].x = bb.x0 + w * fx; bugs[i].y = bb.y0 + h * fy; });
+  bugs.forEach(b => b.el.style.transform = `translate(${b.x}px, ${b.y}px)`);
+}
+placeHome();
+
 function startFlight(b, now) {
-  const to = randomSpot();
-  const dx = to.x - b.x, dy = to.y - b.y, dist = Math.hypot(dx, dy) || 1;
-  // curved, slightly wandering path: a random control point off the straight line
-  const bend = rand(-.6, .6) * dist;
-  const c = {x: b.x + dx / 2 - dy / dist * bend, y: b.y + dy / 2 + dx / dist * bend};
-  b.flight = {from: {x: b.x, y: b.y}, c, to, t0: now, dur: Math.min(4200, 1600 + dist * 2.4)};
-  b.el.classList.add("flutter");
+  const bb = bounds(), c = overScoutkin();
+  // land on the far side of Scoutkin, so the flight crosses over him
+  let to = {x: 2 * c.x - b.x + rand(-160, 160), y: 2 * c.y - b.y + rand(-140, 140)};
+  to = {x: clamp(to.x, bb.x0, bb.x1), y: clamp(to.y, bb.y0, bb.y1)};
+  if (Math.hypot(to.x - b.x, to.y - b.y) < 220) {
+    to = {x: b.x < c.x ? rand((c.x + bb.x1) / 2, bb.x1) : rand(bb.x0, (bb.x0 + c.x) / 2), y: rand(bb.y0, bb.y1)};
+  }
+  // quadratic curve whose midpoint is exactly over Scoutkin (plus a little wobble)
+  const ctrl = {x: 2 * c.x - (b.x + to.x) / 2 + rand(-30, 30), y: 2 * c.y - (b.y + to.y) / 2 + rand(-30, 30)};
+  const dist = Math.hypot(to.x - b.x, to.y - b.y);
+  b.flight = {from: {x: b.x, y: b.y}, c: ctrl, to, t0: now, dur: clamp(1800 + dist * 2.2, 2200, 4600)};
+  clearInterval(b.beatTimer);
+  b.beatTimer = setInterval(() => b.el.classList.toggle("open"), 60);   // fast wing beats while flying
 }
 
 let last = performance.now();
@@ -430,26 +456,28 @@ function tick(now) {
       y = k * k * f.from.y + 2 * k * e * f.c.y + e * e * f.to.y;
       const tx = 2 * k * (f.c.x - f.from.x) + 2 * e * (f.to.x - f.c.x);
       const ty = 2 * k * (f.c.y - f.from.y) + 2 * e * (f.to.y - f.c.y);
-      targetAngle = Math.atan2(ty, tx) * 180 / Math.PI + 90;
+      targetAngle = Math.atan2(ty, tx) * 180 / Math.PI + 90;   // head points along the flight
       b.x = x; b.y = y;
-      if (u >= 1) { b.flight = null; b.el.classList.remove("flutter"); b.nextFlight = now + rand(4000, 11000); }
-    } else if (!reduceMotion && now > b.nextFlight) {
-      startFlight(b, now);
+      if (u >= 1) {
+        b.flight = null; clearInterval(b.beatTimer); b.el.classList.remove("open");
+        b.nextFlight = now + rand(5000, 11000);
+      }
+    } else if (!reduceMotion && now > b.nextFlight && !bugs.some(o => o.flight)) {
+      startFlight(b, now);   // one at a time, so each crossing is easy to follow
     }
-    // gentle hovering bob while resting
-    const bobX = b.flight || reduceMotion ? 0 : Math.sin(now / 1300 + b.phase) * 12;
-    const bobY = b.flight || reduceMotion ? 0 : Math.cos(now / 900 + b.phase) * 8;
-    let da = ((targetAngle - b.angle + 540) % 360) - 180;
-    b.angle += da * Math.min(1, dt / 220);
+    const bobX = b.flight || reduceMotion ? 0 : Math.sin(now / 1300 + b.phase) * 10;
+    const bobY = b.flight || reduceMotion ? 0 : Math.cos(now / 900 + b.phase) * 7;
+    const da = ((targetAngle - b.angle + 540) % 360) - 180;
+    b.angle += da * Math.min(1, dt / 200);
     b.el.style.transform = `translate(${(x + bobX).toFixed(1)}px, ${(y + bobY).toFixed(1)}px)`;
-    b.svg.style.transform = `rotate(${b.angle.toFixed(1)}deg)`;
+    b.sprite.style.transform = `rotate(${b.angle.toFixed(1)}deg)`;
   }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 addEventListener("resize", () => {
   const bb = bounds();
-  for (const b of bugs) { b.x = Math.min(Math.max(b.x, bb.x0), bb.x1); b.y = Math.min(Math.max(b.y, bb.y0), bb.y1); }
+  for (const b of bugs) { b.x = clamp(b.x, bb.x0, bb.x1); b.y = clamp(b.y, bb.y0, bb.y1); }
 });
 
 /* =====================================================================
@@ -473,10 +501,28 @@ function go(id, scroll) {
   history.replaceState(null, "", "#/" + id);  // "#/x" never matches an element id, so the browser won't jump
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   bugs.forEach(b => b.el.classList.toggle("active", b.el.querySelector(".pill").dataset.section === id));
+  document.querySelectorAll(".tabs button").forEach(t => t.classList.toggle("on", t.dataset.section === id));
   if (scroll) $("#panel").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
   refresh(true);
 }
 $("#setbtn").onclick = () => go("settings", true);
+document.querySelectorAll(".tabs button").forEach(t => t.onclick = () => go(t.dataset.section, true));
+
+// round arrow at the bottom: down to the dashboards from the landing page, up again from the dashboards
+const arrow = $("#arrow");
+function updateArrow() {
+  const inDash = scrollY > hero.offsetHeight * 0.5;
+  arrow.classList.toggle("up", inDash);
+  arrow.classList.toggle("landing", !inDash);
+  arrow.setAttribute("aria-label", inDash ? "Back to the landing page" : "Go to the dashboards");
+}
+addEventListener("scroll", updateArrow, {passive: true});
+updateArrow();
+arrow.onclick = () => {
+  const behavior = reduceMotion ? "auto" : "smooth";
+  if (arrow.classList.contains("up")) scrollTo({top: 0, behavior});
+  else $("#panel").scrollIntoView({behavior, block: "start"});
+};
 $("#loopbtn").onclick = async () => { await post(`/api/loop/${state.running ? "pause" : "start"}`); refresh(); };
 $("#tickbtn").onclick = async () => { await post("/api/loop/tick"); setTimeout(refresh, 800); };
 
@@ -534,6 +580,7 @@ async function loadState() {
   $("#loopbtn").textContent = state.running ? "Pause loop" : "Start loop";
   const q = state.pending_approval, qb = $("#qbadge");
   if (qb) { qb.hidden = !q; qb.textContent = q; }
+  document.querySelectorAll(".pill-badge").forEach(e => { e.hidden = !q; e.textContent = q; });
   const b = [];
   if (state.dry_run) b.push("Dry run is on: approved emails are saved to <code>data/outbox</code> instead of being sent. Set <code>sending.dry_run: false</code> when you're ready.");
   if (state.llm_provider === "fake") b.push("Offline demo mode: Claude is simulated. Set <code>claude.provider: claude</code> and <code>ANTHROPIC_API_KEY</code> for real results.");
