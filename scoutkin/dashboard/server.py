@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .. import discovery
 from ..agent import Agent
@@ -28,6 +29,7 @@ def _msg(m: dict) -> dict:
 def create_app(agent: Agent) -> FastAPI:
     db, cfg = agent.db, agent.cfg
     app = FastAPI(title="Scoutkin")
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @app.get("/")
     def index():
