@@ -18,7 +18,7 @@ discover ─▶ read site ─▶ score ─▶ draft ─▶ pre-send checks ─�
 |---|---|
 | **Discover** | Searches OpenStreetMap (free, open data) for businesses in your area matching tags like `shop=hairdresser` or `amenity=dentist` that list a website. You can also import a CSV or add businesses by hand. |
 | **Read** | Fetches the homepage plus a few useful pages (about, services, contact). Respects `robots.txt`. Picks up a contact email if one is published. |
-| **Score** | ChatGPT scores relevancy 0–100 against your offer, ideal customer and disqualifiers, and gives reasons and concerns. It also pulls one **specific detail** with an **exact quote** from the site. Scoutkin checks the quote really appears on the site, so the detail is real and not made up. |
+| **Score** | Claude scores relevancy 0–100 against your offer, ideal customer and disqualifiers, and gives reasons and concerns. It also pulls one **specific detail** with an **exact quote** from the site. Scoutkin checks the quote really appears on the site, so the detail is real and not made up. |
 | **Write** | Fills in your template. Data fields (`{{first_name}}`, `{{business_name}}` …) come from what it found. `{{personal_line}}` and any other placeholder you invent are written by the model, under strict style rules. |
 | **Ban list** | A hard list of AI-sounding phrases (`banned_phrases.txt`), plus em dashes. If a draft uses one, the model rewrites it. If it still fails, the draft is blocked. |
 | **Pre-send check** | 15+ checks run when a draft is created, again when you edit or approve it, and **once more right before sending**. Any failure blocks the email. |
@@ -43,7 +43,7 @@ pip install -e .
 mkdir ~/my-outreach && cd ~/my-outreach
 scoutkin init                  # creates config.yaml, templates/, banned_phrases.txt
 
-# Try it with no API key and nothing sent (the model is simulated):
+# Try it with no API key and nothing sent (Claude is simulated):
 scoutkin --fake run            # open http://127.0.0.1:8765
 ```
 
@@ -51,7 +51,7 @@ Then set it up for real:
 
 1. Edit `config.yaml`: fill in `what_i_sell`, `ideal_customer`, `disqualifiers`, your `area` and `categories`, and your `physical_address` (it's legally required in the footer in most places).
 2. Put your template in `templates/cold_email.txt` (format below). Run `scoutkin lint` to check your own wording against the ban list.
-3. `export OPENAI_API_KEY=sk-...`
+3. `export ANTHROPIC_API_KEY=sk-ant-...`
 4. `scoutkin run`, open the dashboard and press **Run once** or **Start loop**.
 5. Approve a few drafts while still in dry run, and read the `.eml` files in `data/outbox/`.
 6. When you're happy, add SMTP/IMAP settings, `export SCOUTKIN_SMTP_PASSWORD=...` (for Gmail or Google Workspace, use an app password), and set `sending.dry_run: false`.
@@ -88,9 +88,11 @@ scoutkin lint             check your templates against the ban list
 scoutkin --fake <cmd>     simulate the model; no API calls
 ```
 
-## ChatGPT / models
+## Claude
 
-Scoutkin uses the OpenAI API (`openai.model`, default `gpt-5-mini`). `openai.base_url` points it at any OpenAI-compatible server, including a local model. Each prospect costs about 2–3 calls (score + write), and each reply about 2 (understand + draft).
+Every thinking step in the loop runs on Claude through the official Anthropic SDK (`claude.model`, default `claude-opus-5-5`). `claude.effort` trades care for cost: `medium` is the default, and `low` is cheaper for high-volume scoring. Each prospect costs about 2–3 calls (score + write), and each reply about 2 (understand + draft). If Claude declines a request, `claude.fallbacks: true` has the API retry it on a fallback model automatically.
+
+Credentials come from `ANTHROPIC_API_KEY`, or from an `ant auth login` profile.
 
 ## Safety defaults
 
@@ -116,7 +118,7 @@ scoutkin/
   presend.py       pre-send checks
   conversation.py  reply understanding + next-message drafting
   mailer.py        SMTP / dry-run outbox / IMAP
-  llm.py           OpenAI wrapper (+ offline fake)
+  llm.py           Claude API wrapper (+ offline fake)
   dashboard/       FastAPI server + single-page UI
   defaults/        files copied by `scoutkin init`
 tests/             pytest suite, including an end-to-end run against a local test site

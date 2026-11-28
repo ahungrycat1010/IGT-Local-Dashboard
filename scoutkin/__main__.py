@@ -36,13 +36,13 @@ def cmd_init(args):
         shutil.copy(src, dst)
         print(f"  create  {dst.relative_to(here)}")
     print("\nNext: edit config.yaml (what you sell, your area) and templates/cold_email.txt,\n"
-          "export OPENAI_API_KEY=..., then run:  scoutkin run")
+          "export ANTHROPIC_API_KEY=..., then run:  scoutkin run")
 
 
 def _open(args):
     cfg = load_config(args.config)
     if args.fake:
-        cfg["openai"]["provider"] = "fake"
+        cfg["claude"]["provider"] = "fake"
     db = DB(resolve(cfg, cfg["data_dir"]) / "scoutkin.db")
     return cfg, db
 
@@ -112,7 +112,7 @@ def cmd_lint(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="scoutkin", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-c", "--config", default="config.yaml")
-    ap.add_argument("--fake", action="store_true", help="offline demo: simulate the LLM, no API calls")
+    ap.add_argument("--fake", action="store_true", help="offline demo: simulate Claude, no API calls")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init").set_defaults(fn=cmd_init)
     r = sub.add_parser("run")

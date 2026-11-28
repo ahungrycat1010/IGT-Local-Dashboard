@@ -47,7 +47,7 @@ def cfg(tmp_path, monkeypatch):
     shutil.copy(DEFAULTS / "followup_email.txt", tmp_path / "templates" / "followup_email.txt")
     shutil.copy(DEFAULTS / "banned_phrases.txt", tmp_path / "banned_phrases.txt")
     c = load_config(None)
-    c["openai"]["provider"] = "fake"
+    c["claude"]["provider"] = "fake"
     c["discovery"]["enabled"] = False
     c["imap"]["enabled"] = False
     c["business"].update(

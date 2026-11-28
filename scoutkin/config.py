@@ -30,10 +30,11 @@ DEFAULTS: dict = {
         "min_queue": 10,
         "user_agent_contact": "",
     },
-    "openai": {
-        "model": "gpt-5-mini",
-        "base_url": None,
-        "provider": "openai",  # "openai" or "fake" (offline demo / tests)
+    "claude": {
+        "provider": "claude",  # "claude" or "fake" (offline demo / tests)
+        "model": "claude-opus-5-5",
+        "effort": "medium",  # low | medium | high | xhigh | max
+        "fallbacks": True,  # re-run on a fallback model if Claude declines a request
     },
     "scoring": {"min_score": 60},
     "email": {
@@ -101,7 +102,7 @@ def load_config(path: str | Path | None = "config.yaml") -> dict:
     cfg = _merge(DEFAULTS, data)
     cfg["_root"] = str(root)
     cfg["_secrets"] = {
-        "openai_api_key": os.environ.get("OPENAI_API_KEY", ""),
+        "anthropic_api_key": os.environ.get("ANTHROPIC_API_KEY", ""),
         "smtp_password": os.environ.get("SCOUTKIN_SMTP_PASSWORD", ""),
         "imap_password": os.environ.get("SCOUTKIN_IMAP_PASSWORD", ""),
     }

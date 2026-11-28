@@ -167,7 +167,7 @@ async function loadState() {
   $("#qbadge").hidden = !q; $("#qbadge").textContent = q;
   const b = [];
   if (state.dry_run) b.push("Dry run is on: approved emails are saved to <code>data/outbox</code> instead of being sent. Set <code>sending.dry_run: false</code> when you're ready.");
-  if (state.llm_provider === "fake") b.push("Offline demo mode: the LLM is simulated. Set <code>openai.provider: openai</code> and <code>OPENAI_API_KEY</code> for real results.");
+  if (state.llm_provider === "fake") b.push("Offline demo mode: Claude is simulated. Set <code>claude.provider: claude</code> and <code>ANTHROPIC_API_KEY</code> for real results.");
   if (!state.require_approval) b.push("Approval is OFF: emails that pass every pre-send check go out without you.");
   $("#banners").innerHTML = b.map(x => `<div class="banner">${x}</div>`).join("");
   const c = state.counts || {}, sum = k => k.reduce((a, s) => a + (c[s] || 0), 0);
