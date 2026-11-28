@@ -1,0 +1,92 @@
+# Scoutkin configuration. Copy to config.yaml (scoutkin init does this for you).
+# Secrets are NOT stored here. Export them as environment variables:
+#   OPENAI_API_KEY, SCOUTKIN_SMTP_PASSWORD, SCOUTKIN_IMAP_PASSWORD
+
+business:
+  sender_name: "Sam Rivera"
+  sender_title: "Founder"
+  sender_company: "Brightside Web"
+  # Be concrete. This is what every prospect is scored against.
+  what_i_sell: >
+    Online booking and automated appointment reminders for small service businesses,
+    set up in a day, flat monthly price.
+  ideal_customer: >
+    Independent local businesses that take appointments by phone or a contact form:
+    salons, barbers, dentists, physio, pet groomers, tutors.
+  disqualifiers: >
+    Franchises and chains, businesses that already use online booking (Calendly, Square,
+    Fresha, Booksy, etc.), businesses that don't take appointments.
+  proof_points: ""            # e.g. "Cut no-shows by about a third for two salons in Leeds". Leave empty if none.
+  physical_address: "123 Main St, Springfield, IL 62701"   # required in the email footer (CAN-SPAM / PECR)
+  booking_link: ""            # e.g. https://cal.com/you/15min
+  availability: "Tuesday to Thursday, 10am to 4pm"
+  timezone: "America/Chicago"
+  meeting_length_minutes: 15
+
+discovery:
+  enabled: true
+  area: "Springfield, Illinois"
+  # OpenStreetMap tags. See https://wiki.openstreetmap.org/wiki/Map_features
+  categories: ["shop=hairdresser", "amenity=dentist", "shop=pet_grooming", "amenity=veterinary"]
+  max_per_run: 25
+  min_queue: 10               # only look for more when fewer than this many are waiting
+  user_agent_contact: ""      # a URL or email so site owners can reach you about the crawler
+
+openai:
+  provider: openai            # "fake" = offline demo with no API calls
+  model: gpt-5-mini
+  base_url: null              # any OpenAI-compatible endpoint works (e.g. a local model server)
+
+scoring:
+  min_score: 60
+
+email:
+  template: templates/cold_email.txt
+  followup_template: templates/followup_email.txt
+  banned_phrases: banned_phrases.txt
+  min_words: 35
+  max_words: 160
+  max_links: 1
+  ban_em_dash: true
+  fallback_name: "there"      # used when no contact name is found: "Hi there,"
+  require_footer: true
+
+followups:
+  enabled: true
+  after_days: 4
+  max: 2
+
+sending:
+  require_approval: true      # every email waits for you. Leave this on.
+  dry_run: true               # true = write .eml files to data/outbox instead of sending
+  daily_cap: 20
+  window:
+    days: [mon, tue, wed, thu, fri]
+    start: "09:00"
+    end: "17:00"
+
+smtp:
+  host: smtp.gmail.com
+  port: 587
+  username: "you@yourdomain.com"
+  from_address: "you@yourdomain.com"
+  starttls: true
+  use_ssl: false
+
+imap:
+  enabled: true
+  host: imap.gmail.com
+  port: 993
+  username: "you@yourdomain.com"
+  folder: INBOX
+
+agent:
+  interval_seconds: 300
+  autostart: false
+  per_tick: {crawl: 5, score: 5, draft: 5, send: 10}
+
+dashboard:
+  host: 127.0.0.1
+  port: 8765
+
+data_dir: data

@@ -1,0 +1,9 @@
+Subject: Re: Quick idea for {{business_name}}
+
+Hi {{first_name}},
+
+{{one_short_new_reason_to_reply_that_does_not_repeat_the_first_email}}
+
+Worth a quick chat, or should I leave it here?
+
+{{sender_name}}

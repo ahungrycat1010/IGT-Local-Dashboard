@@ -1,0 +1,12 @@
+Subject: Quick idea for {{business_name}}
+
+Hi {{first_name}},
+
+{{personal_line}}
+
+I run {{sender_company}}. {{one_sentence_on_how_what_we_sell_helps_this_specific_business}}
+
+Would you be open to a 15 minute call next week to see if it's a fit? If not, no worries at all.
+
+{{sender_name}}
+{{sender_title}}, {{sender_company}}

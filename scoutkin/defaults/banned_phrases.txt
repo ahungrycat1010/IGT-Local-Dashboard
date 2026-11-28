@@ -1,0 +1,117 @@
+# Scoutkin hard ban list. Any match blocks the email from being queued or sent.
+# One phrase per line, case-insensitive, matched on word boundaries.
+# Lines starting with "re:" are regular expressions. Lines starting with # are comments.
+
+# Openers that scream template / AI
+I hope this email finds you well
+I hope this finds you well
+I hope you're doing well
+I hope you are doing well
+I hope this message finds you
+I came across your
+I stumbled upon
+I wanted to reach out
+I'm reaching out
+I am reaching out
+just reaching out
+allow me to introduce
+my name is
+quick question
+I trust this
+# Corporate / AI filler
+delve
+delving
+in today's fast-paced
+in today's digital
+in today's competitive
+in the ever-evolving
+ever-evolving
+ever-changing landscape
+digital landscape
+business landscape
+game-changer
+game changer
+game-changing
+revolutionize
+revolutionary
+cutting-edge
+cutting edge
+state-of-the-art
+next-level
+take it to the next level
+unlock
+unleash
+elevate
+empower
+harness
+leverage
+synergy
+synergies
+seamless
+seamlessly
+streamline
+robust
+holistic
+paradigm
+tapestry
+realm
+embark
+on this journey
+your journey
+navigate the complexities
+testament to
+a testament
+paramount
+pivotal
+plethora
+myriad
+foster growth
+bespoke
+tailored solutions
+tailor-made
+best-in-class
+world-class
+innovative solutions
+value proposition
+low-hanging fruit
+move the needle
+circle back
+touch base
+deep dive
+win-win
+thought leader
+furthermore
+moreover
+additionally
+in conclusion
+rest assured
+look no further
+needless to say
+it's worth noting
+it is worth noting
+it's important to note
+I'd love to
+I would love to
+don't hesitate
+do not hesitate
+feel free to
+at your earliest convenience
+hit the ground running
+I noticed that you
+as an AI
+as a language model
+# Overused flattery
+truly impressive
+really impressed
+I was blown away
+amazing work
+incredible work
+# Pressure / spam triggers
+act now
+limited time
+risk-free
+100% free
+guaranteed
+no obligation
+re:\b(?:dear sir|dear madam|to whom it may concern)\b
+re:!{2,}
