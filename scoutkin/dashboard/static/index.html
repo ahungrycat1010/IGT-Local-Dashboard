@@ -12,7 +12,7 @@
   --accent:#2f6b4f;--accent-ink:#fff;
   --warn:#9a5a00;--warn-bg:#fff4df;--err:#b03a2e;--err-bg:#fdeceA;--ok:#2f6b4f;--ok-bg:#e6f3eb;
   --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--track:rgba(27,35,51,.09);
-  --sky-fallback:linear-gradient(#5aa7ee,#cfe8ff);
+  --sky-fallback:linear-gradient(#6699db,#9ec4ed);
 }
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
   color-scheme: dark;
@@ -320,7 +320,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
   if (!gl) { canvas.remove(); return; }   // CSS gradient fallback stays visible
   const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const fs = `
-    precision mediump float;
+    precision highp float;
     uniform vec2 res; uniform float t; uniform float dark;
     float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
     float noise(vec2 p){
@@ -332,31 +332,45 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
     float fbm(vec2 p){
       float v = 0.0, a = 0.5;
       mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-      for (int i = 0; i < 5; i++) { v += a*noise(p); p = m*p; a *= 0.5; }
+      for (int i = 0; i < 6; i++) { v += a*noise(p); p = m*p; a *= 0.5; }
       return v;
     }
-    float clouds(vec2 uv, float speed, float scale, float cover){
-      vec2 q = uv*scale + vec2(t*speed, 0.0);
-      float n = fbm(q + fbm(q*0.5 + t*0.01));
-      return smoothstep(cover, cover+0.28, n);
+    // Cumulus density: big clusters with clear blue gaps, billowy edges, wider than tall.
+    float density(vec2 uv, float speed, float seed){
+      vec2 q = vec2(uv.x * 1.7, uv.y * 2.9) + vec2(t*speed, 0.0) + seed;
+      float cluster = smoothstep(0.50, 0.78, noise(q*0.7 + seed));    // where clouds may form
+      vec2 w = vec2(fbm(q*0.8 + 1.7), fbm(q*0.8 + 9.2));               // domain warp = puffy lobes
+      float puff = fbm(q*1.4 + w*0.9);
+      return clamp(puff * cluster * 2.1 - 0.72, 0.0, 1.0);
+    }
+    vec4 cloudLayer(vec2 uv, float speed, float seed){
+      float d = density(uv, speed, seed);
+      float alpha = smoothstep(0.0, 0.10, d);                          // crisp but soft edge
+      // light comes from above: denser cloud above this point = we're in its shadowed underside
+      float above = density(uv + vec2(0.0, 0.035), speed, seed);
+      float below = density(uv - vec2(0.0, 0.035), speed, seed);
+      float shade = clamp((above - below) * 1.6, 0.0, 1.0);              // grey undersides only
+      float lobes = fbm(vec2(uv.x*7.0, uv.y*11.0) + vec2(t*speed*4.0, 0.0) + seed);
+      vec3 lit = vec3(1.0);
+      vec3 base = mix(vec3(0.70, 0.76, 0.86), vec3(0.30, 0.35, 0.50), dark);
+      vec3 col = mix(mix(lit, vec3(0.80, 0.84, 0.95), dark), base, shade * 0.85);
+      col *= 0.93 + 0.07 * lobes;                                       // soft billowy texture
+      col += (1.0 - smoothstep(0.0, 0.25, d)) * 0.05;                  // bright silver rim
+      return vec4(col, alpha);
     }
     void main(){
       vec2 uv = gl_FragCoord.xy / res.y;
       float y = gl_FragCoord.y / res.y;
-      vec3 topDay = vec3(0.28, 0.58, 0.93), lowDay = vec3(0.80, 0.91, 1.0);
-      vec3 topNight = vec3(0.05, 0.09, 0.20), lowNight = vec3(0.22, 0.28, 0.45);
-      vec3 sky = mix(mix(lowDay, topDay, y), mix(lowNight, topNight, y), dark);
-      // far, mid and near layers drift at different speeds (parallax)
-      float far  = clouds(uv + vec2(0.0, 0.3), 0.010, 1.6, 0.50);
-      float mid  = clouds(uv + vec2(3.1, 0.0), 0.022, 2.2, 0.53);
-      float near = clouds(uv + vec2(7.7, -0.2), 0.040, 1.2, 0.56);
-      float shade = clouds(uv + vec2(7.7, -0.23), 0.040, 1.2, 0.56);
-      vec3 white = mix(vec3(1.0), vec3(0.62, 0.68, 0.82), dark);
-      vec3 shadow = mix(vec3(0.78, 0.84, 0.94), vec3(0.32, 0.37, 0.52), dark);
-      vec3 col = sky;
-      col = mix(col, mix(white, sky, 0.35), far*0.55);
-      col = mix(col, white, mid*0.75);
-      col = mix(col, mix(white, shadow, clamp(shade - near*0.6, 0.0, 1.0)), near*0.9);
+      vec3 topDay = vec3(0.40, 0.60, 0.86), lowDay = vec3(0.62, 0.77, 0.93);
+      vec3 topNight = vec3(0.06, 0.10, 0.22), lowNight = vec3(0.20, 0.27, 0.45);
+      vec3 col = mix(mix(lowDay, topDay, y), mix(lowNight, topNight, y), dark);
+      // faint high wisps, then two cumulus layers drifting at different speeds (parallax)
+      float wisp = smoothstep(0.55, 0.85, fbm(vec2(uv.x*2.5, uv.y*6.0) + vec2(t*0.006, 0.0) + 31.0));
+      col = mix(col, mix(vec3(1.0), vec3(0.6, 0.66, 0.8), dark), wisp * 0.35);
+      vec4 far = cloudLayer(uv * 1.6, 0.010, 13.0);
+      col = mix(col, mix(far.rgb, col, 0.25), far.a);
+      vec4 near = cloudLayer(uv, 0.022, 0.0);
+      col = mix(col, near.rgb, near.a);
       gl_FragColor = vec4(col, 1.0);
     }`;
   function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
@@ -371,7 +385,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
   const loc = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const uRes = gl.getUniformLocation(prog, "res"), uT = gl.getUniformLocation(prog, "t"), uDark = gl.getUniformLocation(prog, "dark");
-  const scale = 0.5;   // render at half resolution: clouds are soft, and it keeps the GPU cool
+  const scale = Math.min(1, 1600 / Math.max(innerWidth, 1));   // CSS-pixel resolution for crisp cloud edges, capped on huge screens
   function resize() {
     canvas.width = Math.max(1, Math.floor(innerWidth * scale));
     canvas.height = Math.max(1, Math.floor(innerHeight * scale));
