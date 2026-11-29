@@ -58,14 +58,50 @@ def overpass_query(tag: str, bbox: tuple, limit: int) -> str:
     )
 
 
+def areas(cfg: dict) -> list[str]:
+    dc = cfg["discovery"]
+    out = list(dc.get("areas") or [])
+    if dc.get("area") and dc["area"] not in out:
+        out.insert(0, dc["area"])
+    return out
+
+
+def _norm(s: str) -> str:
+    import re
+    s = re.sub(r"[^a-z0-9]+", " ", (s or "").lower())
+    s = re.sub(r"\b(ltd|limited|plc|llp|inc|uk|group|the)\b", " ", s)
+    return " ".join(s.split())
+
+
+def is_excluded(cfg: dict, name: str, domain: str | None) -> str | None:
+    """Returns the matching exclusion rule if this business must not be contacted."""
+    dc = cfg["discovery"]
+    n = _norm(name)
+    for ex in dc.get("exclude_names") or []:
+        e = _norm(ex)
+        if e and (e == n or e in n or (len(n) >= 5 and n in e)):
+            return ex
+    d = (domain or "").lower()
+    for ex in dc.get("exclude_domains") or []:
+        ex = ex.lower().removeprefix("www.")
+        if d and (d == ex or d.endswith("." + ex)):
+            return ex
+    return None
+
+
 def discover_osm(cfg: dict, db, limit: int | None = None) -> int:
     dc = cfg["discovery"]
-    if not dc.get("area") or not dc.get("categories"):
-        db.log("discover", "Discovery skipped: set discovery.area and discovery.categories in config.yaml", level="warn")
+    area_list = areas(cfg)
+    if not area_list or not dc.get("categories"):
+        db.log("discover", "Discovery skipped: set discovery.areas and discovery.categories in config.yaml", level="warn")
         return 0
     ua = user_agent(cfg)
     limit = limit or dc["max_per_run"]
-    bbox = geocode_bbox(dc["area"], ua)
+    idx = int(db.get("discover_area_idx", 0)) % len(area_list)
+    db.set("discover_area_idx", idx + 1)
+    area = area_list[idx]
+    db.log("discover", f"Searching {area}")
+    bbox = geocode_bbox(area, ua)
     added = 0
     for tag in dc["categories"]:
         if added >= limit:
@@ -77,6 +113,8 @@ def discover_osm(cfg: dict, db, limit: int | None = None) -> int:
             t = el.get("tags", {})
             site = normalize_url(t.get("website") or t.get("contact:website") or "")
             if not site or not t.get("name"):
+                continue
+            if is_excluded(cfg, t["name"], domain_of(site)):
                 continue
             addr = " ".join(x for x in [t.get("addr:housenumber"), t.get("addr:street"), t.get("addr:city")] if x)
             pid = db.add_prospect(

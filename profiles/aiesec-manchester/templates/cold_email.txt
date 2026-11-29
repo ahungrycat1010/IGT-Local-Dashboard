@@ -1,0 +1,15 @@
+Subject: International talent for {{business_name}}
+
+Dear {{first_name}},
+
+I'm Callista, an Incoming Global Talent Member at AIESEC in Manchester. We help organisations access vetted, work-ready international talent quickly and affordably, and we manage visa sponsorship end-to-end as a government-recognised sponsor.
+
+{{personal_line}} Given {{business_possessive}} focus on {{company_focus}}, I thought it would be worth flagging: we're currently seeing strong interest from candidates in {{candidate_fields}}, and could have the right fit for you.
+
+Would you be open to a quick 15-minute call this week to explore where we might help? I've attached our Filling the Gap booklet, which explains how the programme and the process work.
+
+Looking forward to hearing from you.
+
+Best regards,
+Callista J Ramadhany
+AIESEC in Manchester

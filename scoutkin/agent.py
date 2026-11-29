@@ -99,12 +99,16 @@ class Agent:
         if last and datetime.fromisoformat(last) > datetime.now(timezone.utc) - timedelta(hours=1):
             return
         self.db.set("last_discover_at", now())
-        self.db.log("discover", f"Searching {dc['area'] or '(no area set)'} for {', '.join(dc['categories']) or '(no categories)'}")
         n = discovery.discover_osm(self.cfg, self.db)
         self.db.log("discover", f"Added {n} new businesses")
 
     def crawl(self):
         for p in self.db.q("SELECT * FROM prospects WHERE status='new' ORDER BY id LIMIT ?", (self.per_tick("crawl"),)):
+            rule = discovery.is_excluded(self.cfg, p["name"], p.get("domain"))
+            if rule:
+                self.db.update_prospect(p["id"], status="excluded")
+                self.db.log("crawl", f"{p['name']}: on your do-not-contact list ({rule}), skipping", p["id"])
+                continue
             if not p.get("website"):
                 self.db.update_prospect(p["id"], status="no_website")
                 self.db.log("crawl", f"{p['name']}: no website, skipping", p["id"])
@@ -207,8 +211,10 @@ class Agent:
                         f"{'; '.join(presend.failures(checks))}", p["id"], "warn")
             return False
         parent = self.db.one("SELECT * FROM messages WHERE message_id=?", (m["in_reply_to"],)) if m.get("in_reply_to") else None
+        attachments = [resolve(self.cfg, a) for a in self.cfg["email"].get("attachments") or []] \
+            if m["kind"] == "cold" else []
         msg = mailer.build(self.cfg, m["to_addr"], m["subject"], m["body"], m.get("in_reply_to"),
-                           (parent or {}).get("in_reply_to"))
+                           (parent or {}).get("in_reply_to"), attachments)
         try:
             message_id = mailer.send(self.cfg, msg)
         except Exception as e:

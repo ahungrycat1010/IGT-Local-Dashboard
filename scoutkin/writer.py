@@ -5,11 +5,13 @@ from .banlist import BanList
 from .template import Template, fill
 
 STYLE = """Writing rules (strict):
-- Sound like a real local business owner typing a quick note. Plain words, short sentences.
+- Sound like the sender, a real person, typing a considered note. Plain words, short sentences.
 - Be specific: reference the concrete detail you are given. No generic praise, no flattery.
 - No exclamation marks. No em dashes or en dashes. No emojis. No buzzwords.
 - Never claim things you were not told. Never invent numbers, clients or results.
-- Each slot is 1-2 sentences unless its name says otherwise. Do not repeat the template's other text.
+- Each slot is 1-2 sentences unless its name or hint says otherwise. Do not repeat the template's other text.
+- A slot must read naturally in its exact place in the template: match the grammar of the words around it
+  (e.g. after "focus on" write a lowercase noun phrase with no full stop).
 - Never use any phrase from the banned list."""
 
 
@@ -18,9 +20,11 @@ def base_values(cfg: dict, p: dict) -> dict:
     city = ""
     if p.get("address"):
         city = p["address"].split()[-1]
+    first = (p.get("contact_name") or "").split(" ")[0]
     return {
-        "first_name": (p.get("contact_name") or "").split(" ")[0] or cfg["email"]["fallback_name"],
+        "first_name": first or fill(cfg["email"]["fallback_name"], {"business_name": p["name"]}),
         "business_name": p["name"],
+        "business_possessive": p["name"] + ("'" if p["name"].rstrip().lower().endswith("s") else "'s"),
         "website": p.get("website") or "",
         "city": city,
         "category": p.get("category") or "",
@@ -59,6 +63,8 @@ def write_cold(cfg: dict, llm, banlist: BanList, tpl: Template, p: dict, kind: s
     values = base_values(cfg, p)
     slots = tpl.ai_slots()
     b = cfg["business"]
+    hints = cfg["email"].get("slot_hints") or {}
+    hint_text = "\n".join(f'- "{k}": {v}' for k, v in hints.items() if k in slots)
     feedback = ""
     subject = body = ""
     hits: list[str] = []
@@ -67,6 +73,7 @@ def write_cold(cfg: dict, llm, banlist: BanList, tpl: Template, p: dict, kind: s
         if slots:
             prompt = f"""You fill in the blanks of an email template written by the sender. Return JSON with exactly these keys: {slots}.
 Slot meanings: "personal_line" = one or two sentences about the specific detail below, connecting it naturally to why you're writing. Other slots: follow the slot's name as the instruction.
+{("Slot instructions from the sender:" + chr(10) + hint_text) if hint_text else ""}
 
 SENDER: {b['sender_name']}, {b['sender_title']} at {b['sender_company']}
 WHAT THEY SELL: {b['what_i_sell']}
@@ -76,6 +83,8 @@ PROSPECT: {p['name']} ({p.get('website') or ''})
 WHAT THEY DO: {p.get('summary') or ''}
 SPECIFIC DETAIL FROM THEIR SITE: {p.get('hook') or ''}
 EXACT QUOTE FROM THEIR SITE: "{p.get('hook_evidence') or ''}"
+FROM THEIR WEBSITE (excerpt, use it to understand what they do and who they might hire):
+{(p.get('site_text') or '')[:3000]}
 {extra_context}
 
 TEMPLATE (for context, do not rewrite it):

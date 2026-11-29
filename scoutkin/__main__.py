@@ -5,6 +5,7 @@
   scoutkin tick                 run one pass of the loop in the terminal, no dashboard
   scoutkin import FILE.csv      add prospects from a CSV
   scoutkin lint                 check your templates against the ban list
+  scoutkin doctor [--live]      check everything needed to run for real (--live also logs in to Claude/SMTP/IMAP)
 """
 from __future__ import annotations
 
@@ -109,6 +110,88 @@ def cmd_lint(args):
     sys.exit(1 if bad else 0)
 
 
+def cmd_doctor(args):
+    """Readiness check before running for real. Never prints secrets."""
+    import os
+    cfg = load_config(args.config)
+    ok_all = True
+
+    def line(ok, what, hint=""):
+        nonlocal ok_all
+        ok_all &= bool(ok) if ok is not None else True
+        mark = {True: "OK  ", False: "FIX ", None: "--  "}[ok if ok is None else bool(ok)]
+        print(f"  {mark} {what}" + (f"\n         -> {hint}" if hint and not ok else ""))
+
+    print(f"Scoutkin doctor ({args.config})")
+    line(Path(args.config).exists(), "config file found", "run `scoutkin init` here, or pass -c path/to/config.yaml")
+    b, cc, sc, ec = cfg["business"], cfg["claude"], cfg["sending"], cfg["email"]
+    line(bool(b["what_i_sell"].strip()), "business.what_i_sell is filled in")
+    line(bool(b["sender_name"].strip()), "business.sender_name is filled in")
+    line(cc["provider"] == "claude", f"Claude is on (provider: {cc['provider']})", "set claude.provider: claude")
+    has_key = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    line(has_key or None, "Claude credentials in the environment" if has_key else
+         "no ANTHROPIC_API_KEY set (fine if you used `ant auth login`)")
+    for key in ("template", "followup_template", "banned_phrases"):
+        line(resolve(cfg, ec[key]).exists(), f"{key}: {ec[key]}")
+    try:
+        from .banlist import BanList
+        from .template import Template
+        bl = BanList.load(resolve(cfg, ec["banned_phrases"]), ec["ban_em_dash"])
+        hits = bl.find(Template.load(resolve(cfg, ec["template"])).fixed_text())
+        line(not hits, "your template passes the ban list", "remove: " + ", ".join(hits))
+    except Exception as e:
+        line(False, "template parses", str(e))
+    for a in ec.get("attachments") or []:
+        line(resolve(cfg, a).is_file(), f"attachment present: {a}", "put the file at that path (relative to config.yaml)")
+    from .discovery import areas
+    line(bool(areas(cfg)) and bool(cfg["discovery"]["categories"]) or None,
+         f"discovery: {len(areas(cfg))} area(s), {len(cfg['discovery']['categories'])} categories")
+    line(sc["require_approval"] or None, "every email waits for your approval" if sc["require_approval"]
+         else "approval is OFF: emails passing all checks send by themselves")
+    if sc["dry_run"]:
+        line(None, "dry_run is ON: approved emails go to data/outbox, nothing is sent")
+    else:
+        line(bool(cfg["smtp"]["host"]), f"SMTP host set ({cfg['smtp']['host'] or 'missing'})")
+        line(bool(os.environ.get("SCOUTKIN_SMTP_PASSWORD")), "SCOUTKIN_SMTP_PASSWORD is set",
+             "export SCOUTKIN_SMTP_PASSWORD=... (an app password for Google/Microsoft accounts)")
+    if cfg["imap"]["enabled"]:
+        line(bool(cfg["imap"]["host"]), f"IMAP host set ({cfg['imap']['host'] or 'missing'}) so replies are read")
+
+    if args.live:
+        print("Live checks:")
+        try:
+            import anthropic
+            anthropic.Anthropic().models.retrieve(cc["model"])
+            line(True, f"Claude API reachable, model {cc['model']} available")
+        except Exception as e:
+            line(False, "Claude API reachable", str(e)[:200])
+        if not sc["dry_run"]:
+            import smtplib, ssl
+            s = cfg["smtp"]
+            try:
+                srv = smtplib.SMTP_SSL(s["host"], s["port"], timeout=20) if s.get("use_ssl") else smtplib.SMTP(s["host"], s["port"], timeout=20)
+                if not s.get("use_ssl") and s.get("starttls", True):
+                    srv.starttls(context=ssl.create_default_context())
+                srv.login(s["username"], os.environ.get("SCOUTKIN_SMTP_PASSWORD", ""))
+                srv.quit()
+                line(True, "SMTP login works")
+            except Exception as e:
+                line(False, "SMTP login works", str(e)[:200])
+        if cfg["imap"]["enabled"] and cfg["imap"]["host"]:
+            import imaplib
+            im = cfg["imap"]
+            try:
+                c = imaplib.IMAP4_SSL(im["host"], im["port"])
+                c.login(im["username"] or cfg["smtp"]["username"],
+                        os.environ.get("SCOUTKIN_IMAP_PASSWORD") or os.environ.get("SCOUTKIN_SMTP_PASSWORD", ""))
+                c.logout()
+                line(True, "IMAP login works")
+            except Exception as e:
+                line(False, "IMAP login works", str(e)[:200])
+    print("\nReady to run for real." if ok_all else "\nFix the items marked FIX, then run this again.")
+    sys.exit(0 if ok_all else 1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="scoutkin", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-c", "--config", default="config.yaml")
@@ -123,6 +206,9 @@ def main(argv=None):
     i.add_argument("file")
     i.set_defaults(fn=cmd_import)
     sub.add_parser("lint").set_defaults(fn=cmd_lint)
+    d = sub.add_parser("doctor")
+    d.add_argument("--live", action="store_true", help="also log in to Claude, SMTP and IMAP")
+    d.set_defaults(fn=cmd_doctor)
     args = ap.parse_args(argv)
     args.fn(args)
 

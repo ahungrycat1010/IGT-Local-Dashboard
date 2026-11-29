@@ -17,7 +17,7 @@ from pathlib import Path
 
 PH = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
 DATA_FIELDS = {
-    "first_name", "business_name", "website", "city", "category",
+    "first_name", "business_name", "business_possessive", "website", "city", "category",
     "sender_name", "sender_title", "sender_company", "booking_link",
     "physical_address", "availability",
 }

@@ -1,0 +1,11 @@
+Subject: Re: International talent for {{business_name}}
+
+Dear {{first_name}},
+
+{{one_or_two_sentence_new_reason_to_reply_that_does_not_repeat_the_first_email}}
+
+Would a quick 15-minute call this week or next be useful? I'm happy to work around your diary.
+
+Best regards,
+Callista J Ramadhany
+AIESEC in Manchester

@@ -18,7 +18,7 @@ def from_address(cfg: dict) -> str:
 
 
 def build(cfg: dict, to: str, subject: str, body: str, in_reply_to: str | None = None,
-          references: str | None = None) -> EmailMessage:
+          references: str | None = None, attachments: list | None = None) -> EmailMessage:
     m = EmailMessage()
     name = cfg["business"].get("sender_name") or ""
     frm = from_address(cfg)
@@ -30,6 +30,12 @@ def build(cfg: dict, to: str, subject: str, body: str, in_reply_to: str | None =
         m["In-Reply-To"] = in_reply_to
         m["References"] = (references + " " if references else "") + in_reply_to
     m.set_content(body)
+    for path in attachments or []:
+        import mimetypes
+        p = Path(path)
+        ctype, _ = mimetypes.guess_type(p.name)
+        maintype, subtype = (ctype or "application/octet-stream").split("/", 1)
+        m.add_attachment(p.read_bytes(), maintype=maintype, subtype=subtype, filename=p.name)
     return m
 
 

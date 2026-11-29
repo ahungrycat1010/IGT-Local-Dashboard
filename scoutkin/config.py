@@ -25,7 +25,10 @@ DEFAULTS: dict = {
     "discovery": {
         "enabled": True,
         "area": "",
+        "areas": [],  # several areas are searched in rotation, one per discovery run
         "categories": [],
+        "exclude_names": [],  # businesses never to contact (e.g. already emailed by hand)
+        "exclude_domains": [],
         "max_per_run": 25,
         "min_queue": 10,
         "user_agent_contact": "",
@@ -51,6 +54,9 @@ DEFAULTS: dict = {
         "require_footer": True,
         "footer": "{{sender_company}} · {{physical_address}}\nIf this isn't relevant, reply \"no thanks\" and I won't email again.",
         "max_rewrite_attempts": 3,
+        "require_address": True,  # CAN-SPAM (US) wants a postal address; UK B2B email does not
+        "attachments": [],  # files attached to first-touch (cold) emails, e.g. a brochure PDF
+        "slot_hints": {},  # extra instructions per template placeholder the agent fills in
     },
     "followups": {"enabled": True, "after_days": 4, "max": 2},
     "sending": {

@@ -31,6 +31,9 @@ discovery:
   max_per_run: 25
   min_queue: 10               # only look for more when fewer than this many are waiting
   user_agent_contact: ""      # a URL or email so site owners can reach you about the crawler
+  # areas: ["Greater Manchester, England", "Merseyside, England"]   # several areas, searched in rotation
+  exclude_names: []           # never contact these businesses (e.g. ones you already emailed)
+  exclude_domains: []
 
 claude:
   provider: claude            # "fake" = offline demo with no API calls
@@ -51,6 +54,9 @@ email:
   ban_em_dash: true
   fallback_name: "there"      # used when no contact name is found: "Hi there,"
   require_footer: true
+  require_address: true       # set false where a postal address isn't legally required (e.g. UK B2B)
+  attachments: []             # e.g. [assets/brochure.pdf], attached to every first email
+  slot_hints: {}              # e.g. {company_focus: "a short lowercase noun phrase from their site"}
 
 followups:
   enabled: true

@@ -95,7 +95,8 @@ def _fake_reply(cfg: dict, intent: str, first: str, info: dict) -> dict:
 def draft_reply(cfg: dict, llm, banlist: BanList, prospect: dict, thread: list[dict], info: dict) -> dict:
     """Returns {"body", "meeting_time", "problems"}."""
     b = cfg["business"]
-    first = (prospect.get("contact_name") or "").split(" ")[0] or cfg["email"]["fallback_name"]
+    from .template import fill
+    first = (prospect.get("contact_name") or "").split(" ")[0] or fill(cfg["email"]["fallback_name"], {"business_name": prospect["name"]})
     goal = {
         "wants_meeting": "Offer two concrete time windows from the availability (or the booking link) for a short call.",
         "proposes_time": "Accept their proposed time if it falls in the availability; otherwise offer the closest alternative. Say an invite will follow.",

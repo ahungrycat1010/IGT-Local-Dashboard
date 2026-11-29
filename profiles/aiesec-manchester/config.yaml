@@ -1,0 +1,149 @@
+# Scoutkin profile: AIESEC in Manchester, Incoming Global Talent (IGT) outreach to SMEs in the North West
+# and West Yorkshire. Run it from this folder:   cd profiles/aiesec-manchester && scoutkin run
+# Secrets never go in this file. Export them in your terminal:
+#   ANTHROPIC_API_KEY, SCOUTKIN_SMTP_PASSWORD (and SCOUTKIN_IMAP_PASSWORD if different)
+
+business:
+  sender_name: "Callista J Ramadhany"
+  sender_title: "Incoming Global Talent Member"
+  sender_company: "AIESEC in Manchester"
+  what_i_sell: >
+    AIESEC Global Talent (the Filling the Gap programme): we connect UK organisations with vetted,
+    work-ready international graduates and young professionals for paid internships and early-career roles,
+    quickly and affordably. AIESEC is a government-recognised visa sponsor and manages the visa sponsorship
+    end-to-end, so the employer does not need its own sponsor licence.
+  ideal_customer: >
+    Growing SMEs (roughly 10 to 250 staff) based in Greater Manchester, Merseyside, West Yorkshire or
+    Lancashire, especially in software and IT, cloud, data and AI, deep tech and photonics, engineering,
+    digital marketing and agencies, health tech and life sciences, and B2B services. Good signs: a careers
+    or jobs page, recent growth, new offices or products, technical or digital roles, skills shortages.
+  disqualifiers: >
+    Large corporates and multinationals or their subsidiaries, public sector bodies, recruitment agencies,
+    sole traders and very small businesses with no hiring capacity, retail and hospitality chains, and any
+    organisation that says it is not hiring.
+  proof_points: >
+    AIESEC is a government-recognised visa sponsor and handles sponsorship end-to-end. Candidates are vetted
+    and work-ready. Only use these facts; never invent numbers, clients or results.
+  physical_address: ""
+  booking_link: ""
+  availability: "weekdays this week, between 10am and 4pm UK time"
+  timezone: "Europe/London"
+  meeting_length_minutes: 15
+
+discovery:
+  enabled: true
+  # Searched in rotation, one area per discovery run (OpenStreetMap only lists businesses that have
+  # added themselves, so also import lists with `scoutkin import companies.csv`).
+  areas:
+    - "Greater Manchester, England"
+    - "Merseyside, England"
+    - "West Yorkshire, England"
+    - "Lancashire, England"
+  categories:
+    - "office=it"
+    - "office=company"
+    - "office=engineering"
+    - "office=advertising_agency"
+    - "office=consulting"
+    - "office=research"
+    - "office=telecommunication"
+  max_per_run: 25
+  min_queue: 10
+  user_agent_contact: "callista.rahmadhany@manchester.aiesec.co.uk"
+  # Already contacted by hand: never email these again. Add more as you go.
+  exclude_names:
+    - "SwiftCloud"
+    - "DePuy Synthes"
+    - "Adventoris"
+    - "Optalysys"
+    - "Rev F Marketing"
+    - "Optimo Business"
+    - "Aire Logic"
+  exclude_domains: []
+
+claude:
+  provider: claude
+  model: claude-opus-5-5
+  effort: medium
+  fallbacks: true
+
+scoring:
+  min_score: 60
+
+email:
+  template: templates/cold_email.txt
+  followup_template: templates/followup_email.txt
+  banned_phrases: banned_phrases.txt
+  min_words: 60
+  max_words: 240
+  max_subject_chars: 60
+  max_links: 1
+  ban_em_dash: true
+  fallback_name: "{{business_name}} team"     # "Dear Optalysys team," when no contact name is found
+  require_footer: true
+  require_address: false                      # UK B2B email needs a clear sender and opt-out, not a postal address
+  footer: 'If this isn''t relevant right now, just reply "no thanks" and I won''t email again.'
+  # The booklet is attached to every first email. Put the PDF at this path (relative to this file).
+  attachments:
+    - assets/Filling-the-Gap-Booklet.pdf
+  # How the agent fills each blank in your template:
+  slot_hints:
+    personal_line: >
+      One sentence, in your own words, about one specific, real thing from their website (a product, a
+      recent project or milestone, a new office, an open role, how they describe their mission). Make it
+      clear you looked at their site. No flattery, no "I came across".
+    company_focus: >
+      A short lowercase noun phrase (3 to 8 words) naming what this company specifically does, taken from
+      their website, e.g. "cloud-native data platforms for retailers". It follows the words "focus on", so
+      no capital letter at the start and no full stop.
+    candidate_fields: >
+      Two or three specific fields or roles, in lowercase and joined with "and" or commas, that this company
+      would plausibly hire for given what it does, e.g. "software engineering, data analytics and cloud
+      infrastructure". No full stop.
+
+followups:
+  enabled: true
+  after_days: 5
+  max: 1
+
+sending:
+  require_approval: true       # every email waits for you in Approvals. Keep this on.
+  dry_run: false               # real sending. Set true to rehearse without sending anything.
+  daily_cap: 20
+  window:
+    days: [mon, tue, wed, thu, fri]
+    start: "09:00"
+    end: "17:00"
+
+# AIESEC accounts are usually Google Workspace. Use an app password (Google Account > Security >
+# App passwords) as SCOUTKIN_SMTP_PASSWORD. If your account is Microsoft 365 instead, use
+# smtp.office365.com (port 587) and outlook.office365.com for IMAP.
+smtp:
+  host: smtp.gmail.com
+  port: 587
+  username: "callista.rahmadhany@manchester.aiesec.co.uk"
+  from_address: "callista.rahmadhany@manchester.aiesec.co.uk"
+  starttls: true
+  use_ssl: false
+
+imap:
+  enabled: true
+  host: imap.gmail.com
+  port: 993
+  username: "callista.rahmadhany@manchester.aiesec.co.uk"
+  folder: INBOX
+
+agent:
+  interval_seconds: 300
+  autostart: false
+  per_tick: {crawl: 5, score: 5, draft: 5, send: 10}
+
+dashboard:
+  host: 127.0.0.1
+  port: 8765
+  goals:
+    emails_sent: 100
+    replies: 15
+    meetings: 5
+
+data_dir: data

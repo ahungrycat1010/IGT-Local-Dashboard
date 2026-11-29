@@ -72,10 +72,25 @@ Would you be open to a 15 minute call next week to see if it's a fit?
 {{sender_name}}
 ```
 
-- **Filled from data:** `first_name` (if the site names the owner; otherwise `fallback_name`, e.g. "there"), `business_name`, `website`, `city`, `category`, `sender_name`, `sender_title`, `sender_company`, `booking_link`, `physical_address`, `availability`.
+- **Filled from data:** `first_name` (if the site names the owner; otherwise `fallback_name`, e.g. "there" or "{{business_name}} team"), `business_name`, `business_possessive` (Acme's / Barbers'), `website`, `city`, `category`, `sender_name`, `sender_title`, `sender_company`, `booking_link`, `physical_address`, `availability`.
 - **Written by the model:** `personal_line` (the line about something specific on their site), plus **any other placeholder you make up**. Its name is the instruction, e.g. `{{one_short_question_about_how_they_handle_bookings}}`.
 - Everything else is your exact wording and is never rewritten.
 - The compliance footer (`email.footer`) is added automatically.
+
+## Profiles
+
+A profile is a ready-made working folder (config, templates, ban list) for one outreach campaign. Run Scoutkin
+from inside it. `profiles/aiesec-manchester/` is set up for AIESEC in Manchester's Global Talent outreach to
+SMEs in the North West and West Yorkshire: see its README for running it for real.
+
+Useful settings for real campaigns:
+- `discovery.areas`: several areas searched in rotation; `discovery.exclude_names` / `exclude_domains`: a
+  do-not-contact list (e.g. companies you already emailed by hand).
+- `email.attachments`: files attached to every first email (e.g. a brochure PDF). Cold emails are blocked
+  until the file exists.
+- `email.slot_hints`: how the agent should fill each blank in your template.
+- `email.fallback_name`: the greeting when no contact name is found, e.g. `"{{business_name}} team"`.
+- `email.require_address`: set `false` where a postal address isn't legally needed (e.g. UK B2B).
 
 ## Commands
 
@@ -85,6 +100,7 @@ scoutkin run              dashboard + loop (press Start, or set agent.autostart:
 scoutkin tick             run one pass in the terminal
 scoutkin import file.csv  add prospects (columns: name, website, email, phone, address, category, contact_name)
 scoutkin lint             check your templates against the ban list
+scoutkin doctor [--live]  readiness check before running for real (--live logs in to Claude, SMTP, IMAP)
 scoutkin --fake <cmd>     simulate the model; no API calls
 ```
 

@@ -74,9 +74,14 @@ def run_checks(cfg: dict, db, banlist: BanList, *, kind: str, to_addr: str | Non
 
     if ec.get("require_footer") and kind in ("cold", "followup"):
         add("Opt-out line present", bool(re.search(r"no thanks|unsubscribe|won't email|opt out", body, re.I)), "")
-        addr = (cfg["business"].get("physical_address") or "").strip()
-        add("Physical address in footer", bool(addr) and squash(addr) in squash(body),
-            "set business.physical_address" if not addr else "")
+        if ec.get("require_address", True):
+            addr = (cfg["business"].get("physical_address") or "").strip()
+            add("Physical address in footer", bool(addr) and squash(addr) in squash(body),
+                "set business.physical_address" if not addr else "")
+    if kind == "cold" and ec.get("attachments"):
+        from .config import resolve
+        missing = [a for a in ec["attachments"] if not resolve(cfg, a).is_file()]
+        add("Attachment found", not missing, ", ".join(missing) + " missing" if missing else "")
     return checks
 
 
