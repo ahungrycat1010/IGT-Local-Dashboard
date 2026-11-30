@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .bug.active .pill{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
 /* ---------- scroll arrow ---------- */
-#arrow{position:fixed;left:50%;bottom:22px;z-index:45;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,80,.25);transition:background .2s}
+#arrow{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom, 0px));z-index:45;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,80,.25);transition:background .2s}
 #arrow:hover{background:rgba(255,255,255,.38)}
 #arrow svg{width:26px;height:26px;transition:transform .35s ease}
 #arrow.up svg{transform:rotate(180deg)}
@@ -493,12 +493,12 @@ const api = async (path, opts = {}) => {
 const post = (p, body) => api(p, {method: "POST", body: body instanceof FormData ? body : JSON.stringify(body || {})});
 const time = iso => iso ? new Date(iso).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "";
 const STATUS_ORDER = ["new","crawled","qualified","needs_email","drafted","contacted","replied","meeting_proposed","meeting_booked","disqualified","skipped","no_website","error","lost","unsubscribed","bounced"];
-let section = location.hash.replace(/^#\/?/, "") || "overview", state = {}, editing = new Set();
+let section = location.hash.replace(/^#(\/|view-)?/, "") || "overview", state = {}, editing = new Set();
 if (!document.getElementById(section)) section = "overview";
 
 function go(id, scroll) {
   section = id;
-  history.replaceState(null, "", "#/" + id);  // "#/x" never matches an element id, so the browser won't jump
+  history.replaceState(null, "", "#view-" + id);  // never matches an element id, so the browser won't jump
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   bugs.forEach(b => b.el.classList.toggle("active", b.el.querySelector(".pill").dataset.section === id));
   document.querySelectorAll(".tabs button").forEach(t => t.classList.toggle("on", t.dataset.section === id));
@@ -596,8 +596,13 @@ async function loadState() {
   if (pf.options.length === 1) STATUS_ORDER.forEach(s => pf.add(new Option(s.replace(/_/g, " "), s)));
 }
 
+// redraw lists only when their data changed, so rows aren't swapped out from under the pointer
+const lastDrawn = {};
+const changed = (key, data) => { const sig = JSON.stringify(data); if (lastDrawn[key] === sig) return false; lastDrawn[key] = sig; return true; };
+
 async function loadFeed() {
   const ev = await api("/api/events?limit=150");
+  if (!changed("feed", ev)) return;
   $("#feed").innerHTML = ev.map(e => `<div class="ev ${e.level}"><span class="t">${time(e.ts)}</span><span class="s"><span class="tagc">${esc(e.stage)}</span></span><span class="m">${e.prospect_id ? `<a href="#" onclick="openP(${e.prospect_id});return false">${esc(e.message)}</a>` : esc(e.message)}</span></div>`).join("") || '<div class="empty">No activity yet. Press <b>Run once</b> or <b>Start loop</b>.</div>';
 }
 
@@ -658,6 +663,7 @@ async function act(id, a, el) {
 async function loadProspects() {
   const f = $("#pfilter").value;
   const ps = await api("/api/prospects" + (f ? `?status=${f}` : ""));
+  if (!changed("prospects", ps)) return;
   $("#ptable").innerHTML = ps.map(p => `<tr class="click" onclick="openP(${p.id})"><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.website || "")}</span></td>
     <td class="score">${p.score ?? "–"}</td><td><span class="tagc">${esc((p.status||"").replace(/_/g," "))}</span>${p.meeting_time ? `<br><span class="muted">${esc(p.meeting_time)}</span>` : ""}</td>
     <td>${esc(p.email || "")}</td><td class="muted">${esc(p.hook || p.error || "")}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">No prospects yet. Set an area and categories in config.yaml, add one above, or import a CSV.</td></tr>';

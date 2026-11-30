@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoutkin Beta</title>
+<style>
+:root{
+  color-scheme: light;
+  --ink:#1b2333;--muted:#5d6577;--line:rgba(27,35,51,.12);
+  --glass:rgba(255,255,255,.80);--glass-strong:rgba(255,255,255,.93);--chip:rgba(27,35,51,.07);
+  --accent:#2f6b4f;--accent-ink:#fff;
+  --warn:#9a5a00;--warn-bg:#fff4df;--err:#b03a2e;--err-bg:#fdeceA;--ok:#2f6b4f;--ok-bg:#e6f3eb;
+  --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--track:rgba(27,35,51,.09);
+  --sky-fallback:linear-gradient(#6699db,#9ec4ed);
+}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){
+  color-scheme: dark;
+  --ink:#e9edf5;--muted:#9aa3b5;--line:rgba(233,237,245,.13);
+  --glass:rgba(22,27,40,.80);--glass-strong:rgba(22,27,40,.94);--chip:rgba(233,237,245,.09);
+  --accent:#5fb38a;--accent-ink:#0f1a14;
+  --warn:#e9a84c;--warn-bg:#33270f;--err:#ee8478;--err-bg:#331b17;--ok:#5fb38a;--ok-bg:#15281e;
+  --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--track:rgba(233,237,245,.12);
+  --sky-fallback:linear-gradient(#12203d,#3b4f7a);
+}}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ink:#e9edf5;--muted:#9aa3b5;--line:rgba(233,237,245,.13);
+  --glass:rgba(22,27,40,.80);--glass-strong:rgba(22,27,40,.94);--chip:rgba(233,237,245,.09);
+  --accent:#5fb38a;--accent-ink:#0f1a14;
+  --warn:#e9a84c;--warn-bg:#33270f;--err:#ee8478;--err-bg:#331b17;--ok:#5fb38a;--ok-bg:#15281e;
+  --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--track:rgba(233,237,245,.12);
+  --sky-fallback:linear-gradient(#12203d,#3b4f7a);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--sky-fallback) fixed;color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+
+/* ---------- top bar ---------- */
+header{position:sticky;top:12px;z-index:30;margin:12px auto 0;max-width:1160px;width:calc(100% - 32px);display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--series-2)}
+.spacer{flex:1}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+button.btn,label.btn{font:inherit;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);padding:6px 12px;border-radius:9px;cursor:pointer}
+button.btn:hover,label.btn:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+button.danger{color:var(--err)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
+
+/* ---------- hero with Scoutkin ---------- */
+.hero{position:relative;z-index:1;min-height:calc(100svh - 80px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 16px 96px;overflow:hidden}
+.mascot{position:relative;z-index:2;width:min(560px,86vw,50svh);aspect-ratio:900/971;filter:drop-shadow(0 22px 22px rgba(20,40,80,.22))}
+.mascot .body-bob{position:absolute;inset:0;transform-origin:50% 100%;animation:bob 7s ease-in-out infinite}
+.mascot img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+/* the arm layer sits behind the body so the sleeve hides the joint; it pivots at the cuff */
+.mascot .arm{transform-origin:80.13% 47.68%;animation:wave 7s ease-in-out infinite}
+@keyframes wave{
+  0%{transform:rotate(0deg)}
+  25%{transform:rotate(12deg)}
+  75%{transform:rotate(-10deg)}
+  100%{transform:rotate(0deg)}
+}
+@keyframes bob{0%,100%{transform:rotate(0deg)}25%{transform:rotate(1deg)}75%{transform:rotate(-.8deg)}}
+.hello{position:relative;z-index:2;margin-top:4px;font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 4px rgba(10,40,90,.35),0 2px 18px rgba(10,40,90,.45)}
+.hello span{color:#ffd9b8}
+.tag{position:relative;z-index:2;color:#fff;text-shadow:0 1px 6px rgba(10,40,90,.45);font-size:15px;max-width:540px;margin-top:6px;padding:8px 16px;border-radius:14px;background:rgba(30,70,140,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ---------- ladybugs (Higgsfield art, two frames: wings closed / open) ---------- */
+#bugs{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bug{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform;pointer-events:none;user-select:none;-webkit-user-select:none}
+.bug .pill{pointer-events:auto}
+.bug .sprite{position:relative;width:118px;aspect-ratio:360/202;filter:drop-shadow(0 8px 8px rgba(20,40,80,.22))}
+.bug .sprite img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
+.bug .sprite .open{opacity:0}
+.bug.open .sprite .open{opacity:1}
+.bug.open .sprite .closed{opacity:0}
+.bug .threads{width:44px;height:10px;display:block;margin-top:-6px}
+.pill{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);box-shadow:0 6px 16px rgba(20,40,80,.18);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
+.pill .badge,.tabs .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--series-2);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.bug.active .pill{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+/* ---------- scroll arrow ---------- */
+#arrow{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom, 0px));z-index:45;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,80,.25);transition:background .2s}
+#arrow:hover{background:rgba(255,255,255,.38)}
+#arrow svg{width:26px;height:26px;transition:transform .35s ease}
+#arrow.up svg{transform:rotate(180deg)}
+#arrow.up{background:var(--accent);border-color:#fff;color:var(--accent-ink)}
+#arrow.up:hover{background:var(--accent);filter:brightness(1.08)}
+#arrow.landing{animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.tabs{position:sticky;top:84px;z-index:20;display:flex;gap:6px;width:max-content;max-width:100%;margin:0 auto 14px;padding:5px;border-radius:999px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:650;border:0;background:none;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--accent);color:var(--accent-ink)}
+
+/* ---------- content ---------- */
+main{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:24px 16px 110px;min-height:100svh;scroll-margin-top:72px}
+.banner{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);margin-bottom:10px;font-size:13px}
+.section-title{display:flex;align-items:baseline;gap:10px;margin:8px 4px 12px;color:#fff;text-shadow:0 1px 10px rgba(10,40,90,.35)}
+.section-title h1{font-size:22px;margin:0}
+.card{padding:16px;margin-bottom:16px}
+h2{font-size:12px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.muted{color:var(--muted)}
+code{font-size:12px}
+
+/* progress bars */
+.metric{margin-bottom:18px}
+.metric:last-child{margin-bottom:4px}
+.metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.metric-head .name{display:flex;align-items:center;gap:8px;font-weight:650}
+.metric-head .val{font-variant-numeric:tabular-nums}
+.metric-head .val b{font-size:20px}
+.swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+.track{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.fill{height:100%;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.metric .sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* pie */
+.piewrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+#pie{width:210px;height:210px;overflow:visible}
+#pie path{stroke:var(--glass-strong);stroke-width:2;cursor:pointer;transition:transform .2s;transform-origin:105px 105px}
+#pie path:hover{transform:scale(1.035)}
+.legend{display:flex;flex-direction:column;gap:8px;min-width:170px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:13px}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--glass-strong);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+
+/* feed / pipeline */
+.feed{max-height:420px;overflow:auto}
+.ev{display:grid;grid-template-columns:58px 76px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ev:last-child{border:0}
+.ev .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.ev.warn .m{color:var(--warn)} .ev.error .m{color:var(--err)}
+.tagc{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--chip);font-size:11px;font-weight:650;color:var(--muted)}
+.pipeline div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+a{color:inherit}
+
+/* approvals */
+.qhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.qhead b{font-size:15px}
+.hook{font-size:13px;background:var(--chip);border-radius:9px;padding:8px 10px;margin-bottom:10px}
+.hook q{font-style:italic}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--glass-strong);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+textarea{min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ck{font-size:12px;padding:2px 8px;border-radius:6px}
+.ck.ok{background:var(--ok-bg);color:var(--ok)} .ck.bad{background:var(--err-bg);color:var(--err);font-weight:650}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reply-ctx{border-left:3px solid var(--accent);padding:6px 10px;margin-bottom:10px;font-size:13px;white-space:pre-wrap}
+.empty{color:var(--muted);text-align:center;padding:30px}
+
+/* prospects */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
+.tablewrap{overflow-x:auto}
+.score{font-weight:750;font-variant-numeric:tabular-nums}
+
+/* drawer */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--glass-strong);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-left:1px solid var(--line);overflow:auto;padding:20px;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.msg{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap;font-size:13px}
+.msg.in{background:var(--chip)}
+.msg .meta{white-space:normal;color:var(--muted);font-size:12px;margin-bottom:6px}
+
+@media (max-width:600px){
+  .ev{grid-template-columns:52px 1fr}.ev .s{display:none}
+  .bug .sprite{width:92px}
+  header{top:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mascot .arm,.mascot .body-bob{animation-duration:14s}
+  #arrow.landing{animation:none}
+  .fill{transition:none}
+}
+
+.beta-chip{font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--line);white-space:nowrap}
+#demo-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:60;max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:var(--glass-strong);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,40,80,.22);font-weight:600;text-align:center}
+</style>
+</head>
+<body><script>
+/* Scoutkin view-only demo.
+ * Answers the dashboard's /api/* requests from the sample data below, so the real dashboard page runs with
+ * no server. Every action that would change something is refused with a short notice.
+ * All companies, people and addresses here are made up (".example" domains). */
+(function () {
+  const NOW = Date.now();
+  const ago = min => new Date(NOW - min * 60000).toISOString();
+
+  const CHECK_NAMES = [
+    "Recipient address", "Not on suppression list", "Not already cold-emailed", "No banned phrases",
+    "No unfilled placeholders", "Subject present", "Subject ≤ 60 chars", "Subject not shouting",
+    "Length 60–240 words", "At most 1 link(s)", "At most 1 exclamation mark(s)",
+    "Personal detail is grounded in their site", "Mentions their business by name or detail",
+    "Opt-out line present", "Attachment found",
+  ];
+  const checks = (fails = {}, kind = "cold") => CHECK_NAMES
+    .filter(n => kind === "cold" || !["Not already cold-emailed", "Personal detail is grounded in their site",
+      "Mentions their business by name or detail", "Attachment found", "Length 60–240 words"].includes(n))
+    .map(n => ({name: n, ok: !(n in fails), detail: fails[n] || ""}));
+
+  const SIGN = "Best regards,\nAlex Morgan\nGlobal Talent Programme";
+  const FOOT = '\n\n--\nIf this isn\'t relevant right now, just reply "no thanks" and I won\'t email again.';
+  const cold = (greet, name, line, focus, fields) => `Dear ${greet},
+
+I'm Alex, part of the Global Talent team in Manchester. We help organisations access vetted, work-ready international talent quickly and affordably, and we manage visa sponsorship end-to-end as a government-recognised sponsor.
+
+${line} Given ${name}${/s$/i.test(name) ? "'" : "'s"} focus on ${focus}, I thought it would be worth flagging: we're currently seeing strong interest from candidates in ${fields}, and could have the right fit for you.
+
+Would you be open to a quick 15-minute call this week to explore where we might help? I've attached our programme booklet, which explains how it works.
+
+Looking forward to hearing from you.
+
+${SIGN}${FOOT}`;
+
+  // ---------------------------------------------------------------- prospects
+  const P = [
+    {id: 1, name: "Northgate Data Labs", city: "Manchester", status: "meeting_booked", score: 88, contact: "Hannah",
+     summary: "A 40-person data engineering consultancy building analytics platforms for retailers.",
+     hook: "They launched a graduate data academy this autumn.", ev: "Our new Data Academy takes its first cohort of graduate engineers this autumn",
+     fit: ["hires graduate data engineers every year", "growing team, three open roles on the careers page"], concerns: [],
+     meeting: "Thu 4 Dec, 2:00pm"},
+    {id: 2, name: "Ironbridge Robotics", city: "Leeds", status: "replied", score: 84, contact: "Tom",
+     summary: "Designs warehouse picking robots and the control software that runs them.",
+     hook: "They are expanding their Leeds test facility.", ev: "we are doubling the size of our Leeds test facility to support new customer trials",
+     fit: ["mechatronics and embedded roles are hard to fill", "expanding facility"], concerns: ["may need security clearance for some roles"]},
+    {id: 3, name: "Mersey Photonics", city: "Liverpool", status: "drafted", score: 81, contact: "Priya",
+     summary: "Makes integrated photonic sensors for industrial inspection.",
+     hook: "They opened a second optical test lab in Liverpool.", ev: "Our second optical test lab opened in Liverpool this summer",
+     fit: ["specialist optics skills are scarce locally", "recent lab expansion"], concerns: []},
+    {id: 4, name: "Pennine Cloud Systems", city: "Huddersfield", status: "meeting_proposed", score: 79, contact: "Daniel",
+     summary: "A managed cloud and DevOps provider for UK manufacturers.",
+     hook: "They are recruiting for a new 24/7 support team.", ev: "We're building a 24/7 platform support team and are recruiting now",
+     fit: ["actively recruiting", "cloud and DevOps skills shortage"], concerns: []},
+    {id: 5, name: "Copperleaf Digital", city: "Preston", status: "contacted", score: 76, contact: "",
+     summary: "A digital marketing agency for B2B technology brands.",
+     hook: "They won a regional agency award for B2B campaigns.", ev: "Named B2B Agency of the Year at the regional digital awards",
+     fit: ["agency growth", "content and analytics roles"], concerns: ["small team, may hire slowly"]},
+    {id: 6, name: "Saltaire Health Tech", city: "Bradford", status: "drafted", score: 74, contact: "",
+     summary: "Builds patient booking and triage software for GP practices.",
+     hook: "Their triage tool is now used by over 200 practices.", ev: "now used by more than 200 GP practices across the North of England",
+     fit: ["fast-growing product", "software and data roles"], concerns: []},
+    {id: 7, name: "Ribble Valley Analytics", city: "Blackburn", status: "contacted", score: 71, contact: "Grace",
+     summary: "Forecasting and pricing analytics for food manufacturers.",
+     hook: "They released a demand forecasting tool for bakeries.", ev: "our demand forecasting tool built specifically for bakeries and food producers",
+     fit: ["data science roles"], concerns: ["no careers page"]},
+    {id: 8, name: "Ancoats Product Studio", city: "Manchester", status: "drafted", score: 69, contact: "Leon",
+     summary: "A product design and app development studio.",
+     hook: "They rebuilt a ticketing app for a Manchester venue.", ev: "we rebuilt the ticketing app for one of Manchester's busiest music venues",
+     fit: ["app developers and designers"], concerns: ["mostly freelancers"]},
+    {id: 9, name: "Wirral Marine Engineering", city: "Birkenhead", status: "needs_email", score: 66, contact: "",
+     summary: "Repairs and refits propulsion systems for commercial vessels.",
+     hook: "They added a hybrid propulsion refit service.", ev: "a new hybrid propulsion refit service for coastal ferries",
+     fit: ["engineering skills shortage"], concerns: ["no public email address"]},
+    {id: 10, name: "Calder Fintech", city: "Halifax", status: "meeting_booked", score: 82, contact: "Sofia",
+     summary: "Payment reconciliation software for credit unions.",
+     hook: "They are hiring their first graduate developers.", ev: "we are hiring our first cohort of graduate developers",
+     fit: ["hiring graduates", "software roles"], concerns: [], meeting: "Mon 8 Dec, 10:30am"},
+    {id: 11, name: "Lune Software Co", city: "Lancaster", status: "meeting_booked", score: 77, contact: "Ben",
+     summary: "Builds scheduling software for universities.",
+     hook: "They partner with the local university on research software.", ev: "working with the university's research software engineering group",
+     fit: ["software engineering roles"], concerns: [], meeting: "Tue 9 Dec, 3:00pm"},
+    {id: 12, name: "Kirkstall Print Supplies", city: "Leeds", status: "disqualified", score: 34, contact: "",
+     summary: "A print and stationery shop.", hook: "", ev: "", fit: [], concerns: ["retail business with no skilled hiring needs"]},
+    {id: 13, name: "Bootle Logistics Group", city: "Bootle", status: "disqualified", score: 41, contact: "",
+     summary: "Part of a national logistics group.", hook: "", ev: "", fit: [], concerns: ["subsidiary of a large corporate"]},
+    {id: 14, name: "Halton Robotics", city: "Runcorn", status: "unsubscribed", score: 72, contact: "Owen",
+     summary: "Automation cells for food packaging lines.",
+     hook: "They supply automation cells for packaging lines.", ev: "automation cells for food packaging lines",
+     fit: ["engineering roles"], concerns: []},
+    {id: 15, name: "Moss Side Coffee Roasters", city: "Manchester", status: "disqualified", score: 22, contact: "",
+     summary: "A coffee roastery and café.", hook: "", ev: "", fit: [], concerns: ["hospitality, no fit with the offer"]},
+    {id: 16, name: "Trafford Cyber Ltd", city: "Manchester", status: "new", score: null, contact: "",
+     summary: "", hook: "", ev: "", fit: [], concerns: []},
+  ].map(p => {
+    const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return Object.assign(p, {
+      website: `https://${slug}.example`,
+      email: p.status === "needs_email" || p.status === "new" ? null : `${(p.contact || "hello").toLowerCase()}@${slug}.example`,
+      category: "office",
+    });
+  });
+  const byId = Object.fromEntries(P.map(p => [p.id, p]));
+
+  // ---------------------------------------------------------------- messages
+  let mid = 100;
+  const msg = (pid, o) => Object.assign({id: ++mid, prospect_id: pid, from_addr: "alex@globaltalent.example",
+    message_id: `<demo-${mid}@scoutkin.example>`, in_reply_to: null, intent: null, intent_info: null, checks: [],
+    note: null, sent_at: null}, o);
+  const T = {};
+  const thread = (pid, list) => { T[pid] = list; };
+
+  thread(1, [
+    msg(1, {direction: "out", kind: "cold", status: "sent", to_addr: byId[1].email, created_at: ago(9000), sent_at: ago(8990),
+      subject: "International talent for Northgate Data Labs",
+      body: cold("Hannah", "Northgate Data Labs", "I saw that your Data Academy takes its first graduate cohort this autumn.",
+        "analytics platforms for retailers", "data engineering and analytics")}),
+    msg(1, {direction: "in", kind: "inbound", status: "received", from_addr: byId[1].email, created_at: ago(7200),
+      subject: "Re: International talent for Northgate Data Labs", intent: "wants_meeting",
+      intent_info: {meaning: "Interested and wants to talk about two data engineering roles."},
+      body: "Hi Alex, timely. We have two data engineering roles we're struggling to fill. Happy to talk."}),
+    msg(1, {direction: "out", kind: "reply", status: "sent", to_addr: byId[1].email, created_at: ago(7000), sent_at: ago(6900),
+      subject: "Re: International talent for Northgate Data Labs",
+      body: "Hi Hannah,\n\nGreat to hear. Would Thursday 4 December at 2pm work for a 15-minute call? I'll send an invite.\n\nAlex"}),
+    msg(1, {direction: "in", kind: "inbound", status: "received", from_addr: byId[1].email, created_at: ago(6000),
+      subject: "Re: International talent for Northgate Data Labs", intent: "meeting_confirmed",
+      intent_info: {meaning: "Accepted Thursday 4 December at 2pm."}, body: "Thursday at 2 works. See you then."}),
+  ]);
+  thread(2, [
+    msg(2, {direction: "out", kind: "cold", status: "sent", to_addr: byId[2].email, created_at: ago(4300), sent_at: ago(4290),
+      subject: "International talent for Ironbridge Robotics",
+      body: cold("Tom", "Ironbridge Robotics", "I read that you're doubling the size of your Leeds test facility.",
+        "warehouse picking robots and their control software", "mechatronics, embedded software and robotics")}),
+    msg(2, {direction: "in", kind: "inbound", status: "received", from_addr: byId[2].email, created_at: ago(95),
+      subject: "Re: International talent for Ironbridge Robotics", intent: "question",
+      intent_info: {meaning: "Wants to know how long visa sponsorship takes before agreeing to a call."},
+      body: "Thanks Alex. How long does the visa side usually take? We'd need someone by March."}),
+  ]);
+  const pendingCold = msg(3, {direction: "out", kind: "cold", status: "pending_approval", to_addr: byId[3].email, created_at: ago(14),
+    subject: "International talent for Mersey Photonics",
+    body: cold("Priya", "Mersey Photonics", "I saw that your second optical test lab opened in Liverpool this summer.",
+      "integrated photonic sensors for industrial inspection", "optical engineering and embedded software"),
+    checks: checks()});
+  thread(3, [pendingCold]);
+  const pennineIn = msg(4, {direction: "in", kind: "inbound", status: "received", from_addr: byId[4].email, created_at: ago(40),
+    subject: "Re: International talent for Pennine Cloud Systems", intent: "proposes_time",
+    intent_info: {meaning: "Wants a call and suggested Wednesday at 11am.", proposed_time: "Wednesday at 11am"},
+    body: "Hi Alex, this could help with our new support team. Could we do Wednesday at 11?"});
+  const pendingReply = msg(4, {direction: "out", kind: "reply", status: "pending_approval", to_addr: byId[4].email, created_at: ago(39),
+    subject: "Re: International talent for Pennine Cloud Systems", in_reply_to: pennineIn.message_id,
+    body: "Hi Daniel,\n\nWednesday at 11am works for me. I'll send an invite for 15 minutes.\n\nAlex",
+    checks: checks({}, "reply"), note: "books_meeting:Wednesday at 11am"});
+  thread(4, [
+    msg(4, {direction: "out", kind: "cold", status: "sent", to_addr: byId[4].email, created_at: ago(3000), sent_at: ago(2990),
+      subject: "International talent for Pennine Cloud Systems",
+      body: cold("Daniel", "Pennine Cloud Systems", "I noticed you're building a 24/7 platform support team.",
+        "managed cloud and DevOps for UK manufacturers", "cloud engineering and DevOps")}),
+    pennineIn, pendingReply,
+  ]);
+  const blockedBody = cold("Leon", "Ancoats Product Studio", "I saw you rebuilt the ticketing app for a Manchester venue.",
+    "product design and app development", "mobile development and UX design")
+    .replace("could have the right fit for you.", "could help you leverage new talent.");
+  const blocked = msg(8, {direction: "out", kind: "cold", status: "blocked", to_addr: byId[8].email, created_at: ago(22),
+    subject: "International talent for Ancoats Product Studio", body: blockedBody,
+    checks: checks({"No banned phrases": "leverage"})});
+  thread(8, [blocked]);
+  const saltaire = msg(6, {direction: "out", kind: "cold", status: "approved", to_addr: byId[6].email, created_at: ago(30),
+    subject: "International talent for Saltaire Health Tech",
+    body: cold("Saltaire Health Tech team", "Saltaire Health Tech", "I read that your triage tool is now used by more than 200 GP practices.",
+      "patient booking and triage software for GP practices", "software engineering and health data"),
+    checks: checks()});
+  thread(6, [saltaire]);
+  thread(10, [msg(10, {direction: "out", kind: "cold", status: "sent", to_addr: byId[10].email, created_at: ago(11000), sent_at: ago(10990),
+    subject: "International talent for Calder Fintech",
+    body: cold("Sofia", "Calder Fintech", "I saw you're hiring your first cohort of graduate developers.",
+      "payment reconciliation software for credit unions", "software development and QA")})]);
+  thread(14, [
+    msg(14, {direction: "out", kind: "cold", status: "sent", to_addr: byId[14].email, created_at: ago(5000), sent_at: ago(4990),
+      subject: "International talent for Halton Robotics",
+      body: cold("Owen", "Halton Robotics", "I read about your automation cells for food packaging lines.",
+        "automation for food packaging lines", "robotics and controls engineering")}),
+    msg(14, {direction: "in", kind: "inbound", status: "received", from_addr: byId[14].email, created_at: ago(4000),
+      subject: "Re: International talent for Halton Robotics", intent: "unsubscribe",
+      intent_info: {meaning: "Asked not to be contacted again."}, body: "Please take us off your list, thanks."}),
+  ]);
+  const queue = [pendingCold, pendingReply, blocked, saltaire];
+
+  // ---------------------------------------------------------------- events
+  let eid = 0;
+  const EV = [];
+  const ev = (minAgo, stage, message, pid = null, level = "info") =>
+    EV.push({id: ++eid, ts: ago(minAgo), level, stage, prospect_id: pid, prospect: pid ? byId[pid].name : null, message});
+  [
+    [400, "discover", "Searching West Yorkshire, England"],
+    [399, "discover", "Added 12 new businesses"],
+    [300, "crawl", "Reading https://ancoatsproductstudio.example", 8],
+    [298, "score", "Moss Side Coffee Roasters: 22/100 skipped. hospitality, no fit with the offer", 15],
+    [297, "score", "Kirkstall Print Supplies: 34/100 skipped. retail business with no skilled hiring needs", 12],
+    [120, "discover", "Found Trafford Cyber Ltd (traffordcyber.example)", 16],
+    [95, "inbox", "Reply from Ironbridge Robotics: question. Wants to know how long visa sponsorship takes before agreeing to a call.", 2],
+    [60, "send", "Sent cold email to Copperleaf Digital <hello@copperleafdigital.example>", 5],
+    [40, "inbox", "Reply from Pennine Cloud Systems: proposes time. Wants a call and suggested Wednesday at 11am.", 4],
+    [39, "draft", "Reply to Pennine Cloud Systems drafted and waiting for approval", 4],
+    [30, "approve", "You approved the cold email to sofia@calderfintech.example", 10],
+    [22, "draft", "Cold email for Ancoats Product Studio blocked by pre-send checks: No banned phrases (leverage). Edit it in Approvals.", 8, "warn"],
+    [16, "score", "Mersey Photonics: 81/100 qualified. specialist optics skills are scarce locally; recent lab expansion", 3],
+    [14, "draft", "Cold email for Mersey Photonics ready for your approval", 3],
+    [9, "draft", "Wirral Marine Engineering: no email found. Add one in the dashboard to continue.", 9, "warn"],
+    [5, "send", "1 approved email(s) waiting for the send window"],
+  ].forEach(a => ev(...a));
+  ev(1, "loop", "Loop running: next pass in 5 minutes");
+
+  // a little live activity so the demo feels like the agent is working
+  const LIVE = [
+    ["crawl", "Reading https://traffordcyber.example", 16],
+    ["crawl", "Trafford Cyber Ltd: read 4 page(s), found hello@traffordcyber.example", 16],
+    ["score", "Trafford Cyber Ltd: 78/100 qualified. security engineers in short supply; new Manchester office", 16],
+    ["draft", "Cold email for Trafford Cyber Ltd ready for your approval", 16],
+    ["inbox", "No new replies"],
+    ["send", "Daily cap check: 6 of 20 sent today"],
+  ];
+  const STAGES = ["discover", "crawl", "score", "draft", "inbox", "send", "idle"];
+  let liveI = 0, stageI = 0;
+  setInterval(() => {
+    const [stage, message, pid] = LIVE[liveI++ % LIVE.length];
+    EV.push({id: ++eid, ts: new Date().toISOString(), level: "info", stage, prospect_id: pid || null,
+      prospect: pid ? byId[pid].name : null, message});
+  }, 7000);
+  setInterval(() => { stageI = (stageI + 1) % STAGES.length; }, 2500);
+
+  // ---------------------------------------------------------------- state & config
+  const counts = {};
+  P.forEach(p => { counts[p.status] = (counts[p.status] || 0) + 1; });
+  Object.assign(counts, {contacted: 24, disqualified: 17, excluded: 7, new: 6});
+  const state = () => ({
+    running: true, stage: STAGES[stageI], last_tick_at: ago(1), next_tick_at: new Date(NOW + 240000).toISOString(),
+    counts, pending_approval: queue.filter(m => m.status !== "approved").length, replies: 9, sent_total: 38,
+    sent_today: 6, daily_cap: 20, dry_run: false, require_approval: true, llm_provider: "claude",
+    model: "claude-opus-5-5", llm_calls: 214, in_window: true, meetings_booked: 3,
+    goals: {emails_sent: 100, replies: 20, meetings: 5},
+    meetings: P.filter(p => p.status === "meeting_booked").map(p => ({id: p.id, name: p.name, meeting_time: p.meeting})),
+  });
+  const BANNED = ["I hope this email finds you well", "I hope this message finds you", "I came across your", "I wanted to reach out",
+    "I'm reaching out", "quick question", "delve", "in today's fast-paced", "game-changer", "revolutionize", "cutting-edge",
+    "unlock", "elevate", "empower", "leverage", "synergy", "seamless", "streamline", "robust", "holistic", "tapestry",
+    "testament to", "furthermore", "moreover", "rest assured", "touch base", "circle back", "deep dive", "win-win",
+    "don't hesitate", "at your earliest convenience", "act now", "limited time", "guaranteed", "em dash (—)"];
+  const config = {
+    business: {sender_name: "Alex Morgan", sender_company: "Global Talent Programme",
+      what_i_sell: "Vetted, work-ready international talent for UK organisations, with visa sponsorship handled end-to-end.",
+      ideal_customer: "Growing SMEs in Greater Manchester, Merseyside, West Yorkshire and Lancashire.",
+      timezone: "Europe/London"},
+    discovery: {areas: ["Greater Manchester, England", "Merseyside, England", "West Yorkshire, England", "Lancashire, England"],
+      categories: ["office=it", "office=engineering", "office=consulting", "office=research"]},
+    claude: {provider: "claude", model: "claude-opus-5-5", effort: "medium"},
+    scoring: {min_score: 60},
+    sending: {require_approval: true, daily_cap: 20, window: {days: ["mon", "tue", "wed", "thu", "fri"], start: "09:00", end: "17:00"}},
+    note: "Sample settings for this demo. No real accounts are connected.",
+    banned_phrases: BANNED,
+    template: {subject: "International talent for {{business_name}}",
+      body: "Dear {{first_name}},\n\nI'm Alex, part of the Global Talent team in Manchester. We help organisations access vetted, work-ready international talent quickly and affordably, and we manage visa sponsorship end-to-end as a government-recognised sponsor.\n\n{{personal_line}} Given {{business_possessive}} focus on {{company_focus}}, I thought it would be worth flagging: we're currently seeing strong interest from candidates in {{candidate_fields}}, and could have the right fit for you.\n\nWould you be open to a quick 15-minute call this week to explore where we might help? I've attached our programme booklet, which explains how it works.\n\nLooking forward to hearing from you.\n\n" + SIGN},
+  };
+  const suppression = [
+    {email: "owen@haltonrobotics.example", reason: "unsubscribe", ts: ago(4000)},
+    {email: "info@formerclient.example", reason: "bounce", ts: ago(20000)},
+  ];
+
+  // ---------------------------------------------------------------- the fake API
+  const listRow = p => ({id: p.id, name: p.name, website: p.website, email: p.email, status: p.status, score: p.score,
+    hook: p.hook, contact_name: p.contact, category: p.category, meeting_time: p.meeting || null, updated_at: ago(30), error: null});
+  const detail = p => Object.assign(listRow(p), {
+    summary: p.summary, hook_evidence: p.ev, followups_sent: 0, address: p.city,
+    score_info: p.score == null ? null : {fit_reasons: p.fit, concerns: p.concerns},
+    site_text: p.summary ? `[${p.name}] ${p.summary} ${p.ev ? p.ev + "." : ""} Based in ${p.city}.` : "",
+    thread: T[p.id] || [], events: EV.filter(e => e.prospect_id === p.id).slice().reverse(),
+  });
+  const queueRows = () => queue.map(m => {
+    const p = byId[m.prospect_id];
+    const parent = m.in_reply_to && (T[m.prospect_id] || []).find(x => x.message_id === m.in_reply_to);
+    return Object.assign({}, m, {prospect: p.name, score: p.score, hook: p.hook, hook_evidence: p.ev, website: p.website,
+      summary: p.summary},
+      parent ? {replying_to: {body: parent.body, intent: parent.intent, meaning: parent.intent_info.meaning}} : {});
+  });
+
+  function route(path) {
+    const u = new URL(path, "http://demo.local");
+    const p = u.pathname;
+    if (p === "/api/state") return state();
+    if (p === "/api/events") return EV.slice().reverse().slice(0, +(u.searchParams.get("limit") || 200));
+    if (p === "/api/queue") return queueRows();
+    if (p === "/api/prospects") {
+      const s = u.searchParams.get("status");
+      return P.filter(x => !s || x.status === s).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).map(listRow);
+    }
+    const m = p.match(/^\/api\/prospects\/(\d+)$/);
+    if (m && byId[m[1]]) return detail(byId[m[1]]);
+    if (p === "/api/config") return config;
+    if (p === "/api/suppression") return suppression;
+    return null;
+  }
+
+  // toast for refused actions
+  const toast = document.createElement("div");
+  toast.id = "demo-toast";
+  toast.setAttribute("role", "status");
+  toast.hidden = true;
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(toast));
+  let toastTimer;
+  function notice() {
+    toast.textContent = "This is a view-only demo with sample data, so actions are turned off.";
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  }
+  const json = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {"Content-Type": "application/json"}});
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, opts = {}) => {
+    const url = typeof input === "string" ? input : input.url;
+    if (!url.startsWith("/api/")) return realFetch(input, opts);
+    if ((opts.method || "GET").toUpperCase() !== "GET") {
+      notice();
+      return json({detail: "View-only demo: actions are turned off."}, 403);
+    }
+    const body = route(url);
+    return body == null ? json({detail: "Not found"}, 404) : json(body);
+  };
+  // refused actions reject their promise; that is expected here, so keep it out of the console
+  window.addEventListener("unhandledrejection", e => {
+    if (String(e.reason && e.reason.message).includes("View-only demo")) e.preventDefault();
+  });
+  window.alert = () => {};
+})();
+
+</script>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="glass">
+  <div class="brand">Scout<span>kin</span></div>
+  <span class="beta-chip">Beta · sample data · view-only</span>
+  <div class="spacer"></div>
+  <div class="status"><span id="dot" class="dot"></span><span id="statustext">…</span></div>
+  <button class="btn" id="tickbtn" title="Run one pass of the loop now">Run once</button>
+  <button class="btn primary" id="loopbtn">Start loop</button>
+  <button class="btn" id="setbtn" title="Settings, template and ban list" aria-label="Settings">⚙</button>
+</header>
+
+<section class="hero" id="landing" aria-label="Scoutkin">
+  <div class="mascot" role="img" aria-label="Scoutkin waving hello">
+    <div class="body-bob">
+      <img class="arm" src="static/scoutkin-arm.webp" alt="" width="900" height="971">
+      <img class="body" src="static/scoutkin-body.webp" alt="" width="900" height="971">
+    </div>
+  </div>
+  <div class="hello">Hi, I'm <span>Scoutkin</span></div>
+  <div class="tag">I find local businesses that fit what you sell, write to them, and keep every email waiting for your OK.</div>
+  <!-- three ladybugs carrying the navigation pills; they live on the landing page -->
+  <div id="bugs"></div>
+</section>
+
+<button id="arrow" class="landing" aria-label="Go to the dashboards">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+</button>
+
+<main id="panel">
+  <nav class="tabs glass" aria-label="Dashboards">
+    <button data-section="overview">Overview</button>
+    <button data-section="prospects">Prospects</button>
+    <button data-section="approvals">Approvals <span class="badge pill-badge" hidden>0</span></button>
+  </nav>
+  <div id="banners"></div>
+
+  <section id="overview" data-title="Overview">
+    <div class="section-title"><h1>Overview</h1></div>
+    <div class="two">
+      <div class="card glass"><h2>Progress toward your goals</h2><div id="metrics"></div></div>
+      <div class="card glass"><h2>Sent, replies and meetings</h2>
+        <div class="piewrap"><svg id="pie" viewBox="0 0 210 210" role="img" aria-label="Pie chart of emails sent, replies received and meetings booked"></svg><div class="legend" id="legend"></div></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card glass"><h2>What it's doing</h2><div class="feed" id="feed"></div></div>
+      <div>
+        <div class="card glass"><h2>Pipeline</h2><div class="pipeline" id="pipeline"></div></div>
+        <div class="card glass"><h2>Meetings booked</h2><div id="meetings"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prospects" data-title="Prospects" hidden>
+    <div class="section-title"><h1>Prospects</h1></div>
+    <div class="card glass">
+      <div class="row">
+        <input id="np-name" placeholder="Business name" style="flex:2;min-width:140px">
+        <input id="np-site" placeholder="Website" style="flex:2;min-width:140px">
+        <input id="np-email" placeholder="Email (optional)" style="flex:2;min-width:140px">
+        <button class="btn" id="np-add">Add</button>
+        <label class="btn">Import CSV<input type="file" id="csv" accept=".csv" hidden></label>
+        <select id="pfilter" style="width:auto"><option value="">All statuses</option></select>
+      </div>
+    </div>
+    <div class="card glass tablewrap"><table><thead><tr><th>Business</th><th>Score</th><th>Status</th><th>Email</th><th>Specific detail</th></tr></thead><tbody id="ptable"></tbody></table></div>
+  </section>
+
+  <section id="approvals" data-title="Approvals" hidden>
+    <div class="section-title"><h1>Approvals</h1><span>Nothing is sent until you approve it</span></div>
+    <div id="queue"></div>
+  </section>
+
+  <section id="settings" data-title="Settings" hidden>
+    <div class="section-title"><h1>Settings</h1></div>
+    <div class="two">
+      <div class="card glass"><h2>Your cold email template</h2><div id="tpl"></div>
+        <p class="muted">Edit <code>templates/cold_email.txt</code> and restart to change it.</p>
+        <h2 style="margin-top:18px">Effective config</h2><pre id="cfg" style="white-space:pre-wrap;font-size:12px"></pre></div>
+      <div class="card glass"><h2>Hard ban list</h2><p class="muted">Edit <code>banned_phrases.txt</code>. Any match blocks the email.</p><div id="bans"></div>
+        <h2 style="margin-top:18px">Suppression list</h2><div id="supp"></div></div>
+    </div>
+  </section>
+</main>
+<div id="drawer" class="drawer" hidden></div>
+<div id="tip" class="tip" hidden></div>
+
+<script>
+/* =====================================================================
+   1. WebGL sky with drifting clouds
+   ===================================================================== */
+(function sky() {
+  const canvas = document.getElementById("sky");
+  const gl = canvas.getContext("webgl", {antialias: false, premultipliedAlpha: false});
+  if (!gl) { canvas.remove(); return; }   // CSS gradient fallback stays visible
+  const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+  const fs = `
+    precision highp float;
+    uniform vec2 res; uniform float t; uniform float dark;
+    float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+    float noise(vec2 p){
+      vec2 i = floor(p), f = fract(p);
+      float a = hash(i), b = hash(i+vec2(1,0)), c = hash(i+vec2(0,1)), d = hash(i+vec2(1,1));
+      vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0, a = 0.5;
+      mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+      for (int i = 0; i < 6; i++) { v += a*noise(p); p = m*p; a *= 0.5; }
+      return v;
+    }
+    // Cumulus density: big clusters with clear blue gaps, billowy edges, wider than tall.
+    float density(vec2 uv, float speed, float seed){
+      vec2 q = vec2(uv.x * 1.7, uv.y * 2.9) + vec2(t*speed, 0.0) + seed;
+      float cluster = smoothstep(0.50, 0.78, noise(q*0.7 + seed));    // where clouds may form
+      vec2 w = vec2(fbm(q*0.8 + 1.7), fbm(q*0.8 + 9.2));               // domain warp = puffy lobes
+      float puff = fbm(q*1.4 + w*0.9);
+      return clamp(puff * cluster * 2.1 - 0.72, 0.0, 1.0);
+    }
+    vec4 cloudLayer(vec2 uv, float speed, float seed){
+      float d = density(uv, speed, seed);
+      float alpha = smoothstep(0.0, 0.10, d);                          // crisp but soft edge
+      // light comes from above: denser cloud above this point = we're in its shadowed underside
+      float above = density(uv + vec2(0.0, 0.035), speed, seed);
+      float below = density(uv - vec2(0.0, 0.035), speed, seed);
+      float shade = clamp((above - below) * 1.6, 0.0, 1.0);              // grey undersides only
+      float lobes = fbm(vec2(uv.x*7.0, uv.y*11.0) + vec2(t*speed*4.0, 0.0) + seed);
+      vec3 lit = vec3(1.0);
+      vec3 base = mix(vec3(0.70, 0.76, 0.86), vec3(0.30, 0.35, 0.50), dark);
+      vec3 col = mix(mix(lit, vec3(0.80, 0.84, 0.95), dark), base, shade * 0.85);
+      col *= 0.93 + 0.07 * lobes;                                       // soft billowy texture
+      col += (1.0 - smoothstep(0.0, 0.25, d)) * 0.05;                  // bright silver rim
+      return vec4(col, alpha);
+    }
+    void main(){
+      vec2 uv = gl_FragCoord.xy / res.y;
+      float y = gl_FragCoord.y / res.y;
+      vec3 topDay = vec3(0.40, 0.60, 0.86), lowDay = vec3(0.62, 0.77, 0.93);
+      vec3 topNight = vec3(0.06, 0.10, 0.22), lowNight = vec3(0.20, 0.27, 0.45);
+      vec3 col = mix(mix(lowDay, topDay, y), mix(lowNight, topNight, y), dark);
+      // faint high wisps, then two cumulus layers drifting at different speeds (parallax)
+      float wisp = smoothstep(0.55, 0.85, fbm(vec2(uv.x*2.5, uv.y*6.0) + vec2(t*0.006, 0.0) + 31.0));
+      col = mix(col, mix(vec3(1.0), vec3(0.6, 0.66, 0.8), dark), wisp * 0.35);
+      vec4 far = cloudLayer(uv * 1.6, 0.010, 13.0);
+      col = mix(col, mix(far.rgb, col, 0.25), far.a);
+      vec4 near = cloudLayer(uv, 0.022, 0.0);
+      col = mix(col, near.rgb, near.a);
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, "res"), uT = gl.getUniformLocation(prog, "t"), uDark = gl.getUniformLocation(prog, "dark");
+  const scale = Math.min(1, 1600 / Math.max(innerWidth, 1));   // CSS-pixel resolution for crisp cloud edges, capped on huge screens
+  function resize() {
+    canvas.width = Math.max(1, Math.floor(innerWidth * scale));
+    canvas.height = Math.max(1, Math.floor(innerHeight * scale));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  addEventListener("resize", resize); resize();
+  const darkQ = matchMedia("(prefers-color-scheme: dark)");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = performance.now();
+  function frame(now) {
+    const theme = document.documentElement.dataset.theme;
+    const dark = theme === "dark" || (theme !== "light" && darkQ.matches);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uT, ((now - start) / 1000) * (reduce ? 0.15 : 1) + 40.0);
+    gl.uniform1f(uDark, dark ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* =====================================================================
+   2. Ladybugs (Higgsfield art) carrying the navigation pills.
+      They live on the landing page and change spots by flying across Scoutkin.
+   ===================================================================== */
+const SECTIONS = [["overview", "Overview"], ["prospects", "Prospects"], ["approvals", "Approvals"]];
+const bugs = [];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const hero = document.getElementById("landing");
+const mascotEl = document.querySelector(".mascot");
+
+function bugSize() { const e = bugs[0] && bugs[0].el; return e ? {w: e.offsetWidth, h: e.offsetHeight} : {w: 120, h: 110}; }
+function bounds() {   // top-left positions that keep the whole bug + pill inside the landing page
+  const {w, h} = bugSize();
+  return {x0: 8, x1: Math.max(8, hero.clientWidth - w - 8), y0: 8, y1: Math.max(8, hero.clientHeight - h - 90)};
+}
+function overScoutkin() {   // the top-left position that puts a bug's body over Scoutkin's middle
+  const hr = hero.getBoundingClientRect(), m = mascotEl.getBoundingClientRect(), {w} = bugSize();
+  return {x: m.left - hr.left + m.width / 2 - w / 2, y: m.top - hr.top + m.height * 0.42 - 40};
+}
+
+// wing beats: swap between the wings-closed and wings-open frames
+function beat(b, times, every) {
+  clearInterval(b.beatTimer);
+  let n = 0;
+  b.beatTimer = setInterval(() => {
+    b.el.classList.toggle("open");
+    if (++n >= times) { clearInterval(b.beatTimer); b.el.classList.remove("open"); }
+  }, every);
+}
+
+SECTIONS.forEach(([id, label], i) => {
+  const el = document.createElement("div");
+  el.className = "bug";
+  el.innerHTML = `
+    <div class="sprite"><img class="closed" src="static/ladybug-closed.webp" alt=""><img class="open" src="static/ladybug-open.webp" alt=""></div>
+    <svg class="threads" viewBox="0 0 44 10" aria-hidden="true"><path d="M15 0 L19 10 M29 0 L25 10" stroke="#1d1d1d" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <button class="pill" data-section="${id}">${label}${id === "approvals" ? ' <span class="badge" id="qbadge" hidden>0</span>' : ""}</button>`;
+  document.getElementById("bugs").appendChild(el);
+  const b = {el, sprite: el.querySelector(".sprite"), x: 0, y: 0, phase: rand(0, 6.28), flight: null, paused: false,
+             angle: 0, nextFlight: performance.now() + 3500 + i * 3200 + rand(0, 2000), beatTimer: null};
+  const pill = el.querySelector(".pill");   // only the pill takes the pointer, so the bug never blocks clicks
+  pill.addEventListener("pointerenter", () => b.paused = true);
+  pill.addEventListener("pointerleave", () => b.paused = false);
+  el.addEventListener("focusin", () => b.paused = true);
+  el.addEventListener("focusout", () => b.paused = false);
+  pill.addEventListener("click", () => go(id, true));
+  bugs.push(b);
+  // flutter every 2 seconds (staggered per bug)
+  setTimeout(() => { const f = () => { if (!b.flight) beat(b, 8, 75); }; f(); setInterval(f, 2000); }, i * 650);
+});
+
+function placeHome() {
+  const bb = bounds(), w = bb.x1 - bb.x0, h = bb.y1 - bb.y0;
+  [[.06, .12], [.9, .1], [.86, .78]].forEach(([fx, fy], i) => { bugs[i].x = bb.x0 + w * fx; bugs[i].y = bb.y0 + h * fy; });
+  bugs.forEach(b => b.el.style.transform = `translate(${b.x}px, ${b.y}px)`);
+}
+placeHome();
+
+function startFlight(b, now) {
+  const bb = bounds(), c = overScoutkin();
+  // land on the far side of Scoutkin, so the flight crosses over him
+  let to = {x: 2 * c.x - b.x + rand(-160, 160), y: 2 * c.y - b.y + rand(-140, 140)};
+  to = {x: clamp(to.x, bb.x0, bb.x1), y: clamp(to.y, bb.y0, bb.y1)};
+  if (Math.hypot(to.x - b.x, to.y - b.y) < 220) {
+    to = {x: b.x < c.x ? rand((c.x + bb.x1) / 2, bb.x1) : rand(bb.x0, (bb.x0 + c.x) / 2), y: rand(bb.y0, bb.y1)};
+  }
+  // quadratic curve whose midpoint is exactly over Scoutkin (plus a little wobble)
+  const ctrl = {x: 2 * c.x - (b.x + to.x) / 2 + rand(-30, 30), y: 2 * c.y - (b.y + to.y) / 2 + rand(-30, 30)};
+  const dist = Math.hypot(to.x - b.x, to.y - b.y);
+  b.flight = {from: {x: b.x, y: b.y}, c: ctrl, to, t0: now, dur: clamp(1800 + dist * 2.2, 2200, 4600)};
+  clearInterval(b.beatTimer);
+  b.beatTimer = setInterval(() => b.el.classList.toggle("open"), 60);   // fast wing beats while flying
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(50, now - last); last = now;
+  for (const b of bugs) {
+    if (b.paused) { b.nextFlight += dt; if (b.flight) b.flight.t0 += dt; continue; }
+    let x = b.x, y = b.y, targetAngle = Math.sin(now / 900 + b.phase) * 8;
+    if (b.flight) {
+      const f = b.flight, u = Math.min(1, (now - f.t0) / f.dur), e = easeInOut(u), k = 1 - e;
+      x = k * k * f.from.x + 2 * k * e * f.c.x + e * e * f.to.x;
+      y = k * k * f.from.y + 2 * k * e * f.c.y + e * e * f.to.y;
+      const tx = 2 * k * (f.c.x - f.from.x) + 2 * e * (f.to.x - f.c.x);
+      const ty = 2 * k * (f.c.y - f.from.y) + 2 * e * (f.to.y - f.c.y);
+      targetAngle = Math.atan2(ty, tx) * 180 / Math.PI + 90;   // head points along the flight
+      b.x = x; b.y = y;
+      if (u >= 1) {
+        b.flight = null; clearInterval(b.beatTimer); b.el.classList.remove("open");
+        b.nextFlight = now + rand(5000, 11000);
+      }
+    } else if (!reduceMotion && now > b.nextFlight && !bugs.some(o => o.flight)) {
+      startFlight(b, now);   // one at a time, so each crossing is easy to follow
+    }
+    const bobX = b.flight || reduceMotion ? 0 : Math.sin(now / 1300 + b.phase) * 10;
+    const bobY = b.flight || reduceMotion ? 0 : Math.cos(now / 900 + b.phase) * 7;
+    const da = ((targetAngle - b.angle + 540) % 360) - 180;
+    b.angle += da * Math.min(1, dt / 200);
+    b.el.style.transform = `translate(${(x + bobX).toFixed(1)}px, ${(y + bobY).toFixed(1)}px)`;
+    b.sprite.style.transform = `rotate(${b.angle.toFixed(1)}deg)`;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+addEventListener("resize", () => {
+  const bb = bounds();
+  for (const b of bugs) { b.x = clamp(b.x, bb.x0, bb.x1); b.y = clamp(b.y, bb.y0, bb.y1); }
+});
+
+/* =====================================================================
+   3. Dashboard data
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, {headers: opts.body && !(opts.body instanceof FormData) ? {"Content-Type": "application/json"} : {}, ...opts});
+  if (!r.ok) { const t = await r.text(); let d; try { d = JSON.parse(t).detail } catch { d = t } throw new Error(d || r.statusText); }
+  return r.json();
+};
+const post = (p, body) => api(p, {method: "POST", body: body instanceof FormData ? body : JSON.stringify(body || {})});
+const time = iso => iso ? new Date(iso).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "";
+const STATUS_ORDER = ["new","crawled","qualified","needs_email","drafted","contacted","replied","meeting_proposed","meeting_booked","disqualified","skipped","no_website","error","lost","unsubscribed","bounced"];
+let section = location.hash.replace(/^#(\/|view-)?/, "") || "overview", state = {}, editing = new Set();
+if (!document.getElementById(section)) section = "overview";
+
+function go(id, scroll) {
+  section = id;
+  history.replaceState(null, "", "#view-" + id);  // never matches an element id, so the browser won't jump
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
+  bugs.forEach(b => b.el.classList.toggle("active", b.el.querySelector(".pill").dataset.section === id));
+  document.querySelectorAll(".tabs button").forEach(t => t.classList.toggle("on", t.dataset.section === id));
+  if (scroll) $("#panel").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
+  refresh(true);
+}
+$("#setbtn").onclick = () => go("settings", true);
+document.querySelectorAll(".tabs button").forEach(t => t.onclick = () => go(t.dataset.section, true));
+
+// round arrow at the bottom: down to the dashboards from the landing page, up again from the dashboards
+const arrow = $("#arrow");
+function updateArrow() {
+  const inDash = scrollY > hero.offsetHeight * 0.5;
+  arrow.classList.toggle("up", inDash);
+  arrow.classList.toggle("landing", !inDash);
+  arrow.setAttribute("aria-label", inDash ? "Back to the landing page" : "Go to the dashboards");
+}
+addEventListener("scroll", updateArrow, {passive: true});
+updateArrow();
+arrow.onclick = () => {
+  const behavior = reduceMotion ? "auto" : "smooth";
+  if (arrow.classList.contains("up")) scrollTo({top: 0, behavior});
+  else $("#panel").scrollIntoView({behavior, block: "start"});
+};
+$("#loopbtn").onclick = async () => { await post(`/api/loop/${state.running ? "pause" : "start"}`); refresh(); };
+$("#tickbtn").onclick = async () => { await post("/api/loop/tick"); setTimeout(refresh, 800); };
+
+const METRICS = [
+  {key: "sent_total", goal: "emails_sent", label: "Emails sent", color: "var(--series-1)"},
+  {key: "replies", goal: "replies", label: "Replies received", color: "var(--series-2)"},
+  {key: "meetings_booked", goal: "meetings", label: "Meetings booked", color: "var(--series-3)"},
+];
+
+function renderMetrics() {
+  const g = state.goals || {};
+  $("#metrics").innerHTML = METRICS.map(m => {
+    const v = state[m.key] || 0, goal = g[m.goal] || 0, pct = goal ? Math.min(100, v / goal * 100) : 0;
+    return `<div class="metric" title="${m.label}: ${v} of ${goal}">
+      <div class="metric-head"><span class="name"><span class="swatch" style="background:${m.color}"></span>${m.label}</span>
+        <span class="val"><b>${v}</b> <span class="muted">/ ${goal}</span></span></div>
+      <div class="track" role="progressbar" aria-label="${m.label}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="${goal}">
+        <div class="fill" data-pct="${pct}" style="background:${m.color}"></div></div>
+      <div class="sub">${Math.round(pct)}% of goal</div></div>`;
+  }).join("");
+  requestAnimationFrame(() => document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.pct + "%"));
+}
+
+function renderPie() {
+  const vals = METRICS.map(m => state[m.key] || 0), total = vals.reduce((a, b) => a + b, 0);
+  const R = 100, C = 105, svg = $("#pie");
+  if (!total) {
+    svg.innerHTML = `<circle cx="${C}" cy="${C}" r="${R}" fill="var(--track)"/><text x="${C}" y="${C + 4}" text-anchor="middle" font-size="13" fill="var(--muted)">No activity yet</text>`;
+  } else {
+    let a0 = -Math.PI / 2;
+    svg.innerHTML = vals.map((v, i) => {
+      if (!v) return "";
+      const m = METRICS[i];
+      if (v === total) return `<circle cx="${C}" cy="${C}" r="${R}" fill="${m.color}" data-i="${i}"/>`;
+      const a1 = a0 + v / total * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0;
+      const d = `M${C} ${C} L${C + R * Math.cos(a0)} ${C + R * Math.sin(a0)} A${R} ${R} 0 ${large} 1 ${C + R * Math.cos(a1)} ${C + R * Math.sin(a1)} Z`;
+      a0 = a1;
+      return `<path d="${d}" fill="${m.color}" data-i="${i}"/>`;
+    }).join("");
+  }
+  $("#legend").innerHTML = METRICS.map((m, i) => `<div><span class="swatch" style="background:${m.color}"></span>${m.label}<b>${vals[i]}${total ? ` · ${Math.round(vals[i] / total * 100)}%` : ""}</b></div>`).join("");
+  const tip = $("#tip");
+  svg.querySelectorAll("[data-i]").forEach(p => {
+    const i = +p.dataset.i;
+    p.onpointermove = e => { tip.hidden = false; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px";
+      tip.innerHTML = `<b>${METRICS[i].label}</b><br>${vals[i]} (${Math.round(vals[i] / total * 100)}%)`; };
+    p.onpointerleave = () => tip.hidden = true;
+  });
+}
+
+async function loadState() {
+  state = await api("/api/state");
+  $("#dot").classList.toggle("live", state.running);
+  $("#statustext").textContent = state.running ? `Running · ${state.stage}` : (state.stage !== "idle" ? `Working · ${state.stage}` : "Paused");
+  $("#loopbtn").textContent = state.running ? "Pause loop" : "Start loop";
+  const q = state.pending_approval, qb = $("#qbadge");
+  if (qb) { qb.hidden = !q; qb.textContent = q; }
+  document.querySelectorAll(".pill-badge").forEach(e => { e.hidden = !q; e.textContent = q; });
+  const b = [];
+  if (state.dry_run) b.push("Dry run is on: approved emails are saved to <code>data/outbox</code> instead of being sent. Set <code>sending.dry_run: false</code> when you're ready.");
+  if (state.llm_provider === "fake") b.push("Offline demo mode: Claude is simulated. Set <code>claude.provider: claude</code> and <code>ANTHROPIC_API_KEY</code> for real results.");
+  if (!state.require_approval) b.push("Approval is OFF: emails that pass every pre-send check go out without you.");
+  $("#banners").innerHTML = b.map(x => `<div class="banner">${x}</div>`).join("");
+  if (section === "overview") {
+    renderMetrics(); renderPie();
+    const c = state.counts || {};
+    $("#pipeline").innerHTML = STATUS_ORDER.filter(s => c[s]).map(s => `<div><span>${s.replace(/_/g, " ")}</span><b>${c[s]}</b></div>`).join("") || '<div class="muted">Nothing yet</div>';
+    $("#meetings").innerHTML = state.meetings.length ? state.meetings.map(m => `<div class="row" style="justify-content:space-between;padding:4px 0"><a href="#" onclick="openP(${m.id});return false">${esc(m.name)}</a><span class="muted">${esc(m.meeting_time)}</span></div>`).join("") : '<div class="muted">None yet</div>';
+  }
+  const pf = $("#pfilter");
+  if (pf.options.length === 1) STATUS_ORDER.forEach(s => pf.add(new Option(s.replace(/_/g, " "), s)));
+}
+
+// redraw lists only when their data changed, so rows aren't swapped out from under the pointer
+const lastDrawn = {};
+const changed = (key, data) => { const sig = JSON.stringify(data); if (lastDrawn[key] === sig) return false; lastDrawn[key] = sig; return true; };
+
+async function loadFeed() {
+  const ev = await api("/api/events?limit=150");
+  if (!changed("feed", ev)) return;
+  $("#feed").innerHTML = ev.map(e => `<div class="ev ${e.level}"><span class="t">${time(e.ts)}</span><span class="s"><span class="tagc">${esc(e.stage)}</span></span><span class="m">${e.prospect_id ? `<a href="#" onclick="openP(${e.prospect_id});return false">${esc(e.message)}</a>` : esc(e.message)}</span></div>`).join("") || '<div class="empty">No activity yet. Press <b>Run once</b> or <b>Start loop</b>.</div>';
+}
+
+const checksHtml = cs => `<div class="checks">${cs.map(c => `<span class="ck ${c.ok ? "ok" : "bad"}" title="${esc(c.detail)}">${c.ok ? "✓" : "✗"} ${esc(c.name)}${!c.ok && c.detail ? `: ${esc(c.detail)}` : ""}</span>`).join("")}</div>`;
+
+async function loadQueue() {
+  const items = await api("/api/queue");
+  const box = $("#queue");
+  if (!items.length) { box.innerHTML = '<div class="card glass empty">Nothing waiting for approval. Every email Scoutkin writes lands here first.</div>'; return; }
+  const ids = new Set(items.map(m => String(m.id)));
+  [...box.children].forEach(el => { if (!ids.has(el.dataset.id)) el.remove(); });
+  for (const m of items) {
+    let el = box.querySelector(`[data-id="${m.id}"]`);
+    if (el && editing.has(m.id)) continue;
+    const html = `
+      <div class="qhead"><b>${esc(m.prospect)}</b><span class="tagc">${m.kind}</span>
+        ${m.status === "blocked" ? '<span class="ck bad">blocked by checks</span>' : m.status === "approved" ? '<span class="ck ok">approved, queued to send</span>' : '<span class="tagc">waiting for you</span>'}
+        ${m.score != null ? `<span class="muted">score ${m.score}</span>` : ""}<span class="muted">to ${esc(m.to_addr)}</span>
+        <span class="spacer"></span><a href="#" onclick="openP(${m.prospect_id});return false">details</a></div>
+      ${m.replying_to ? `<div class="reply-ctx"><b>They wrote</b> (${esc((m.replying_to.intent||"").replace(/_/g," "))}): ${esc(m.replying_to.meaning || "")}\n<span class="muted">${esc(m.replying_to.body).slice(0, 600)}</span></div>`
+        : m.hook ? `<div class="hook"><b>Specific detail:</b> ${esc(m.hook)}<br><span class="muted">From their site: <q>${esc(m.hook_evidence)}</q></span></div>` : ""}
+      <input class="subj" value="${esc(m.subject)}" ${m.status === "approved" ? "disabled" : ""}>
+      <textarea class="body" style="margin-top:8px" ${m.status === "approved" ? "disabled" : ""}>${esc(m.body)}</textarea>
+      <div class="ckbox">${checksHtml(m.checks)}</div>
+      <div class="row">
+        ${m.status === "approved"
+          ? `<button class="btn primary" data-a="send_now">Send now</button><button class="btn danger" data-a="reject">Cancel</button>`
+          : `<button class="btn primary" data-a="approve">Approve</button><button class="btn" data-a="check">Re-check</button>
+             ${["cold","followup"].includes(m.kind) ? '<button class="btn" data-a="redraft">Redraft</button>' : ""}
+             <button class="btn danger" data-a="reject">Reject</button>`}
+        <span class="muted msg-out"></span>
+      </div>`;
+    if (!el) { el = document.createElement("div"); el.className = "card glass"; el.dataset.id = m.id; box.appendChild(el); }
+    el.innerHTML = html;
+    el.querySelectorAll("input,textarea").forEach(i => { i.oninput = () => editing.add(m.id); });
+    el.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(m.id, b.dataset.a, el));
+  }
+}
+
+async function act(id, a, el) {
+  const out = el.querySelector(".msg-out");
+  const payload = {subject: el.querySelector(".subj").value, body: el.querySelector(".body").value};
+  try {
+    if (a === "reject") { await post(`/api/messages/${id}/reject`); }
+    else if (a === "redraft") { out.textContent = "Rewriting…"; await post(`/api/messages/${id}/redraft`); }
+    else if (a === "send_now") { const r = await post(`/api/messages/${id}/send_now`); out.textContent = r.ok ? "Sent." : "Blocked by final check."; }
+    else {
+      const r = await post(`/api/messages/${id}/${a}`, payload);
+      el.querySelector(".ckbox").innerHTML = checksHtml(r.checks);
+      out.textContent = a === "approve" ? (r.ok ? "Approved. It will go out on the next send pass." : "Can't approve: fix the red checks first.") : (r.status === "blocked" ? "Still failing checks." : "All checks pass.");
+      if (a === "check") return;
+    }
+    editing.delete(id);
+    setTimeout(() => { loadQueue(); loadState(); }, 400);
+  } catch (e) { out.textContent = e.message; }
+}
+
+async function loadProspects() {
+  const f = $("#pfilter").value;
+  const ps = await api("/api/prospects" + (f ? `?status=${f}` : ""));
+  if (!changed("prospects", ps)) return;
+  $("#ptable").innerHTML = ps.map(p => `<tr class="click" onclick="openP(${p.id})"><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.website || "")}</span></td>
+    <td class="score">${p.score ?? "–"}</td><td><span class="tagc">${esc((p.status||"").replace(/_/g," "))}</span>${p.meeting_time ? `<br><span class="muted">${esc(p.meeting_time)}</span>` : ""}</td>
+    <td>${esc(p.email || "")}</td><td class="muted">${esc(p.hook || p.error || "")}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">No prospects yet. Set an area and categories in config.yaml, add one above, or import a CSV.</td></tr>';
+}
+$("#pfilter").onchange = loadProspects;
+$("#np-add").onclick = async () => {
+  try { await post("/api/prospects", {name: $("#np-name").value, website: $("#np-site").value, email: $("#np-email").value});
+    ["#np-name","#np-site","#np-email"].forEach(s => $(s).value = ""); loadProspects(); } catch (e) { alert(e.message); }
+};
+$("#csv").onchange = async e => {
+  const fd = new FormData(); fd.append("file", e.target.files[0]);
+  const r = await post("/api/import", fd); alert(`Imported ${r.added} prospects`); loadProspects();
+};
+
+async function openP(id) {
+  const p = await api(`/api/prospects/${id}`);
+  const s = p.score_info || {};
+  const d = $("#drawer");
+  d.hidden = false;
+  d.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.name)}</h3><button class="btn" onclick="$('#drawer').hidden=true">Close</button></div>
+    <p class="muted">${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a> · ` : ""}${esc(p.status)}${p.score != null ? ` · score ${p.score}` : ""}</p>
+    <p>${esc(p.summary || "")}</p>
+    ${s.fit_reasons ? `<p><b>Why it fits:</b> ${esc(s.fit_reasons.join("; ")) || "–"}<br><b>Concerns:</b> ${esc((s.concerns||[]).join("; ")) || "–"}</p>` : ""}
+    ${p.hook ? `<div class="hook"><b>Specific detail:</b> ${esc(p.hook)}<br><span class="muted">From their site: <q>${esc(p.hook_evidence)}</q></span></div>` : ""}
+    <div class="row" style="margin:10px 0"><input id="pe-name" placeholder="Contact first name" value="${esc(p.contact_name || "")}" style="flex:1"><input id="pe-email" placeholder="Email" value="${esc(p.email || "")}" style="flex:2"><button class="btn" id="pe-save">Save</button></div>
+    <h2 style="margin-top:18px">Conversation</h2>
+    ${p.thread.map(m => `<div class="msg ${m.direction}"><div class="meta">${m.direction === "in" ? "From them" : "From you"} · ${esc(m.kind)} · ${esc(m.status)} · ${esc(m.sent_at || m.created_at)}
+      ${m.intent ? `<br><b>They meant:</b> ${esc(m.intent.replace(/_/g," "))}: ${esc((m.intent_info||{}).meaning || "")}` : ""}</div><b>${esc(m.subject)}</b>\n\n${esc(m.body)}</div>`).join("") || '<p class="muted">No emails yet.</p>'}
+    ${state.dry_run && p.thread.some(m => m.status === "sent") ? `<h2 style="margin-top:18px">Test a reply (dry run)</h2><textarea id="sim" style="min-height:90px" placeholder="e.g. Sounds interesting, could we talk Thursday at 2pm?"></textarea><button class="btn" id="simbtn" style="margin-top:6px">Simulate their reply</button>` : ""}
+    <h2 style="margin-top:18px">Activity</h2>${p.events.map(e => `<div class="ev ${e.level}"><span class="t">${time(e.ts)}</span><span class="s"><span class="tagc">${esc(e.stage)}</span></span><span class="m">${esc(e.message)}</span></div>`).join("")}
+    <details style="margin-top:14px"><summary class="muted">Text read from their site</summary><p class="muted" style="font-size:12px">${esc(p.site_text)}</p></details>`;
+  $("#pe-save").onclick = async () => { await post(`/api/prospects/${id}`, {contact_name: $("#pe-name").value, email: $("#pe-email").value}); openP(id); refresh(); };
+  const sb = $("#simbtn");
+  if (sb) sb.onclick = async () => { sb.disabled = true; try { await post(`/api/prospects/${id}/simulate_reply`, {body: $("#sim").value}); } catch (e) { alert(e.message); } openP(id); refresh(); };
+}
+window.openP = openP;
+
+async function loadSettings() {
+  const c = await api("/api/config");
+  $("#tpl").innerHTML = `<div class="msg"><b>Subject: ${esc(c.template.subject)}</b>\n\n${esc(c.template.body)}</div>`;
+  $("#bans").innerHTML = c.banned_phrases.map(b => `<span class="tagc" style="margin:2px">${esc(b)}</span>`).join(" ");
+  const {banned_phrases, template, ...rest} = c;
+  $("#cfg").textContent = JSON.stringify(rest, null, 2);
+  const sup = await api("/api/suppression");
+  $("#supp").innerHTML = sup.map(s => `<div>${esc(s.email)} <span class="muted">${esc(s.reason)}</span></div>`).join("") || '<span class="muted">Empty</span>';
+}
+
+async function refresh(full) {
+  try {
+    await loadState();
+    if (section === "overview") await loadFeed();
+    if (section === "approvals") await loadQueue();
+    if (section === "prospects") await loadProspects();
+    if (section === "settings" && full) await loadSettings();
+  } catch (e) { $("#statustext").textContent = "Disconnected"; }
+}
+go(section, false);
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

@@ -33,6 +33,13 @@ discover ─▶ read site ─▶ score ─▶ draft ─▶ pre-send checks ─�
 
 Recipient address is valid · not on the suppression list · prospect still active · not already cold-emailed · **no banned phrases** · no unfilled `{{placeholders}}` or `[insert …]` · subject present, ≤ 60 characters and not shouting · word count in range · link limit · exclamation limit · **the specific detail is backed by a quote found on their site** · it mentions their business · opt-out line present · physical address in the footer. When sending, Scoutkin also checks the approval, the send window and the daily cap.
 
+## View-only demo
+
+`demo/` is a view-only build of the dashboard that runs entirely in the browser on sample data (made-up
+companies, `.example` addresses): the sky, Scoutkin, the ladybugs and every page work, and actions are turned
+off. Serve the folder with any static host (e.g. GitHub Pages, or `python -m http.server` inside `demo/`).
+Rebuild it after changing the dashboard with `python scripts/build_demo.py`.
+
 ## Quick start
 
 ```bash
