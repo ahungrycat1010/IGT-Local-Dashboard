@@ -32,6 +32,11 @@ def build(fragment: bool) -> str:
     body = body.replace("/static/", "static/")
     body = body.replace('<div class="brand">Scout<span>kin</span></div>',
                         '<div class="brand">Scout<span>kin</span></div>\n  <span class="beta-chip">Beta · sample data · view-only</span>')
+    # inline the vendored Lenis so the demo needs no other script files (some hosts only allow CDN scripts)
+    lenis_js = (SRC / "vendor" / "lenis.min.js").read_text(encoding="utf-8")
+    tag = '<script src="static/vendor/lenis.min.js"></script>'
+    assert tag in body, "lenis script tag not found in the dashboard page"
+    body = body.replace(tag, f"<script>\n{lenis_js}\n</script>")
     demo_js = (DEMO / "demo.js").read_text(encoding="utf-8")
     body = f"<script>\n{demo_js}\n</script>\n" + body
     if fragment:

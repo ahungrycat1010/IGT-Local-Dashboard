@@ -29,4 +29,4 @@ scoutkin = "scoutkin.__main__:main"
 include = ["scoutkin*"]
 
 [tool.setuptools.package-data]
-scoutkin = ["dashboard/static/*", "defaults/*"]
+scoutkin = ["dashboard/static/*", "dashboard/static/vendor/*", "defaults/*"]

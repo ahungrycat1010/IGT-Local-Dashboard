@@ -149,6 +149,12 @@ tests/             pytest suite, including an end-to-end run against a local tes
 
 Run the tests with `pip install -e .[dev] && pytest`.
 
+## Credits
+
+Smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) 1.3.27 by darkroom.engineering (MIT),
+vendored in `scoutkin/dashboard/static/vendor/` with its licence. The dashboard reveals its content as it scrolls
+into view (fade and rise, in sequence, both scroll directions); both honour reduced-motion settings.
+
 ## License
 
 MIT

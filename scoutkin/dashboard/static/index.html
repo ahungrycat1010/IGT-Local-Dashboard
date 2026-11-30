@@ -85,6 +85,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .pill .badge,.tabs .badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--series-2);color:#fff;font-size:11px;line-height:18px;text-align:center}
 .bug.active .pill{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
+/* ---------- Lenis smooth scrolling (recommended CSS, lenis 1.3.27) ---------- */
+html.lenis,html.lenis body{height:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-smooth iframe{pointer-events:none}
+
+/* ---------- content reveal: fade in and rise as parts enter the screen, one after another ---------- */
+.reveal{opacity:0;transform:translate3d(0,var(--reveal-from,28px),0);transition:opacity .7s ease,transform .85s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms)}
+.reveal.is-in{opacity:1;transform:none}
+.reveal.no-anim{transition:none}
+@media (prefers-reduced-motion:reduce){.reveal,.reveal.is-in{opacity:1;transform:none;transition:none}}
+
 /* ---------- scroll arrow ---------- */
 #arrow{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom, 0px));z-index:45;width:56px;height:56px;margin-left:-28px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(20,40,80,.25);transition:background .2s}
 #arrow:hover{background:rgba(255,255,255,.38)}
@@ -228,7 +240,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
       </div>
     </div>
     <div class="two">
-      <div class="card glass"><h2>What it's doing</h2><div class="feed" id="feed"></div></div>
+      <div class="card glass"><h2>What it's doing</h2><div class="feed" id="feed" data-lenis-prevent></div></div>
       <div>
         <div class="card glass"><h2>Pipeline</h2><div class="pipeline" id="pipeline"></div></div>
         <div class="card glass"><h2>Meetings booked</h2><div id="meetings"></div></div>
@@ -248,7 +260,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
         <select id="pfilter" style="width:auto"><option value="">All statuses</option></select>
       </div>
     </div>
-    <div class="card glass tablewrap"><table><thead><tr><th>Business</th><th>Score</th><th>Status</th><th>Email</th><th>Specific detail</th></tr></thead><tbody id="ptable"></tbody></table></div>
+    <div class="card glass tablewrap" data-lenis-prevent-horizontal><table><thead><tr><th>Business</th><th>Score</th><th>Status</th><th>Email</th><th>Specific detail</th></tr></thead><tbody id="ptable"></tbody></table></div>
   </section>
 
   <section id="approvals" data-title="Approvals" hidden>
@@ -267,10 +279,77 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--chip)}
     </div>
   </section>
 </main>
-<div id="drawer" class="drawer" hidden></div>
+<div id="drawer" class="drawer" data-lenis-prevent hidden></div>
 <div id="tip" class="tip" hidden></div>
 
+<script src="/static/vendor/lenis.min.js"></script>
 <script>
+/* =====================================================================
+   0. Smooth scrolling (Lenis) and the content reveal
+   ===================================================================== */
+const lenis = window.Lenis ? new Lenis({autoRaf: true, anchors: true}) : null;   // honours reduced motion itself
+function smoothTo(target) {
+  const el = typeof target === "number" ? null : target;
+  if (lenis) return lenis.scrollTo(el || target, {offset: el ? -72 : 0, duration: 1.2});
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  el ? el.scrollIntoView({behavior, block: "start"}) : scrollTo({top: target, behavior});
+}
+
+const Reveal = (() => {
+  const SEL = [".hero .mascot", ".hero .hello", ".hero .tag", ".tabs", "#banners .banner", ".section-title",
+               "main .card", ".metric", ".ev", "#ptable tr", ".pipeline > div", ".legend > div"].join(",");
+  const STEP = 90, MAX_STEPS = 8, SHIFT = 28;
+  let lastY = scrollY, dir = 1, booted = false;
+  addEventListener("scroll", () => { if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1; lastY = scrollY; }, {passive: true});
+
+  const io = new IntersectionObserver(entries => {
+    // parts entering together appear one after another, starting from the edge they come in from
+    const entering = entries.filter(e => e.isIntersecting && !e.target.classList.contains("is-in"))
+      .sort((a, b) => dir > 0 ? a.boundingClientRect.top - b.boundingClientRect.top
+                               : b.boundingClientRect.top - a.boundingClientRect.top);
+    entering.forEach((e, i) => {
+      e.target.style.setProperty("--reveal-delay", `${Math.min(i, MAX_STEPS) * STEP}ms`);
+      e.target.classList.add("is-in");
+    });
+    // parts leaving fade out toward the edge they leave by, so scrolling back brings them in from that side
+    entries.filter(e => !e.isIntersecting).forEach(e => {
+      const t = e.target, r = e.boundingClientRect;
+      // hidden parts (a tab not open yet) have no box: they keep the default and rise from below when shown
+      const above = r.height > 0 && r.bottom <= (e.rootBounds ? e.rootBounds.top : 0) + 1;
+      t.style.setProperty("--reveal-delay", "0ms");
+      t.style.setProperty("--reveal-from", `${above ? -SHIFT : SHIFT}px`);
+      t.classList.remove("is-in");
+    });
+  }, {threshold: 0, rootMargin: "-4% 0px -8% 0px"});
+
+  const firstFill = new WeakSet();   // a list's first fill animates; later redraws of it appear instantly
+  function track(el, animate) {
+    if (el.classList.contains("reveal")) return;
+    el.classList.add("reveal");
+    if (!animate) {
+      el.classList.add("no-anim", "is-in");
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("no-anim")));
+    }
+    io.observe(el);
+  }
+  function scan(root, animate) {
+    if (root.nodeType !== 1) return;
+    if (root.matches(SEL)) track(root, animate);
+    root.querySelectorAll(SEL).forEach(el => track(el, animate));
+  }
+  new MutationObserver(muts => {
+    for (const m of muts) {
+      const parent = m.target;
+      const animate = !booted || !firstFill.has(parent);
+      if (m.addedNodes.length) firstFill.add(parent);
+      m.addedNodes.forEach(n => scan(n, animate));
+    }
+  }).observe(document.body, {childList: true, subtree: true});
+  scan(document.body, true);
+  booted = true;
+  return {scan};
+})();
+
 /* =====================================================================
    1. WebGL sky with drifting clouds
    ===================================================================== */
@@ -502,7 +581,7 @@ function go(id, scroll) {
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== id);
   bugs.forEach(b => b.el.classList.toggle("active", b.el.querySelector(".pill").dataset.section === id));
   document.querySelectorAll(".tabs button").forEach(t => t.classList.toggle("on", t.dataset.section === id));
-  if (scroll) $("#panel").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "start"});
+  if (scroll) smoothTo($("#panel"));
   refresh(true);
 }
 $("#setbtn").onclick = () => go("settings", true);
@@ -518,11 +597,7 @@ function updateArrow() {
 }
 addEventListener("scroll", updateArrow, {passive: true});
 updateArrow();
-arrow.onclick = () => {
-  const behavior = reduceMotion ? "auto" : "smooth";
-  if (arrow.classList.contains("up")) scrollTo({top: 0, behavior});
-  else $("#panel").scrollIntoView({behavior, block: "start"});
-};
+arrow.onclick = () => smoothTo(arrow.classList.contains("up") ? 0 : $("#panel"));
 $("#loopbtn").onclick = async () => { await post(`/api/loop/${state.running ? "pause" : "start"}`); refresh(); };
 $("#tickbtn").onclick = async () => { await post("/api/loop/tick"); setTimeout(refresh, 800); };
 
@@ -585,7 +660,7 @@ async function loadState() {
   if (state.dry_run) b.push("Dry run is on: approved emails are saved to <code>data/outbox</code> instead of being sent. Set <code>sending.dry_run: false</code> when you're ready.");
   if (state.llm_provider === "fake") b.push("Offline demo mode: Claude is simulated. Set <code>claude.provider: claude</code> and <code>ANTHROPIC_API_KEY</code> for real results.");
   if (!state.require_approval) b.push("Approval is OFF: emails that pass every pre-send check go out without you.");
-  $("#banners").innerHTML = b.map(x => `<div class="banner">${x}</div>`).join("");
+  if (changed("banners", b)) $("#banners").innerHTML = b.map(x => `<div class="banner">${x}</div>`).join("");
   if (section === "overview") {
     renderMetrics(); renderPie();
     const c = state.counts || {};
@@ -636,6 +711,8 @@ async function loadQueue() {
         <span class="muted msg-out"></span>
       </div>`;
     if (!el) { el = document.createElement("div"); el.className = "card glass"; el.dataset.id = m.id; box.appendChild(el); }
+    if (el.dataset.sig === html) continue;   // unchanged card: leave it alone so clicks and focus aren't lost
+    el.dataset.sig = html;
     el.innerHTML = html;
     el.querySelectorAll("input,textarea").forEach(i => { i.oninput = () => editing.add(m.id); });
     el.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(m.id, b.dataset.a, el));
