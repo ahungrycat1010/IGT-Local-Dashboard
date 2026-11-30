@@ -110,6 +110,10 @@ def cmd_lint(args):
     sys.exit(1 if bad else 0)
 
 
+def sc_dry_run(cfg) -> bool:
+    return bool(cfg["sending"].get("dry_run", True))
+
+
 def cmd_doctor(args):
     """Readiness check before running for real. Never prints secrets."""
     import os
@@ -126,7 +130,16 @@ def cmd_doctor(args):
     line(Path(args.config).exists(), "config file found", "run `scoutkin init` here, or pass -c path/to/config.yaml")
     b, cc, sc, ec = cfg["business"], cfg["claude"], cfg["sending"], cfg["email"]
     line(bool(b["what_i_sell"].strip()), "business.what_i_sell is filled in")
-    line(bool(b["sender_name"].strip()), "business.sender_name is filled in")
+    local = Path(args.config).with_name(Path(args.config).stem + ".local.yaml")
+    if local.exists():
+        line(None, f"personal settings loaded from {local.name}")
+    placeholder = "your" in b["sender_name"].lower() or not b["sender_name"].strip()
+    line(not placeholder, f"sender name set ({b['sender_name'] or 'missing'})",
+         "copy config.local.example.yaml to config.local.yaml and fill in your name and email")
+    if not sc_dry_run(cfg):
+        addr = cfg["smtp"].get("from_address") or cfg["smtp"].get("username") or ""
+        line(bool(addr) and not addr.endswith(".example"), f"sending address set ({addr or 'missing'})",
+             "set smtp.username and smtp.from_address in config.local.yaml")
     line(cc["provider"] == "claude", f"Claude is on (provider: {cc['provider']})", "set claude.provider: claude")
     has_key = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
     line(has_key or None, "Claude credentials in the environment" if has_key else

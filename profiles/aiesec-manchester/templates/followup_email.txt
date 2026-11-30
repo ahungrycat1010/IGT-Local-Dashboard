@@ -7,5 +7,5 @@ Dear {{first_name}},
 Would a quick 15-minute call this week or next be useful? I'm happy to work around your diary.
 
 Best regards,
-Callista J Ramadhany
-AIESEC in Manchester
+{{sender_name}}
+{{sender_company}}

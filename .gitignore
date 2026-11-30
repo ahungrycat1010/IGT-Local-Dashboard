@@ -9,3 +9,6 @@ config.yaml
 
 # profiles are committed, including their config.yaml
 !profiles/*/config.yaml
+
+# personal settings layered over a config.yaml: never committed
+config.local.yaml

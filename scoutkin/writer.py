@@ -29,6 +29,7 @@ def base_values(cfg: dict, p: dict) -> dict:
         "city": city,
         "category": p.get("category") or "",
         "sender_name": b["sender_name"],
+        "sender_first_name": (b["sender_name"] or "").split(" ")[0],
         "sender_title": b["sender_title"],
         "sender_company": b["sender_company"],
         "booking_link": b["booking_link"],

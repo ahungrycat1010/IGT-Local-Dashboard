@@ -1,0 +1,18 @@
+# Copy this file to config.local.yaml (same folder) and fill in your details.
+# config.local.yaml is listed in .gitignore, so it never gets uploaded to GitHub.
+# Anything here overrides the same setting in config.yaml. Passwords and API keys still go in your terminal.
+
+business:
+  sender_name: "Your Full Name"          # also used as {{sender_first_name}} in the templates
+
+discovery:
+  user_agent_contact: "you@your-organisation.example"
+  # Companies you've already contacted by hand: never email these again.
+  exclude_names: []
+
+smtp:
+  username: "you@your-organisation.example"
+  from_address: "you@your-organisation.example"
+
+imap:
+  username: "you@your-organisation.example"

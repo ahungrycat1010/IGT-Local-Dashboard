@@ -13,18 +13,22 @@ git clone <this repo> && cd <repo>
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e .
 
-# 2. put the booklet in place
+# 2. your personal details (name, email, companies already contacted), kept off GitHub
+cp profiles/aiesec-manchester/config.local.example.yaml profiles/aiesec-manchester/config.local.yaml
+#    then fill it in. It is listed in .gitignore, so it never gets uploaded.
+
+# 3. put the booklet in place
 #    profiles/aiesec-manchester/assets/Filling-the-Gap-Booklet.pdf
 
-# 3. secrets, in the terminal you run it from (never in a file you commit)
+# 4. secrets, in the terminal you run it from (never in a file you commit)
 export ANTHROPIC_API_KEY=sk-ant-...                    # or run `ant auth login` once
 export SCOUTKIN_SMTP_PASSWORD='your-app-password'      # Google: Account > Security > App passwords
 
-# 4. check everything, including logging in to Claude, SMTP and IMAP
+# 5. check everything, including logging in to Claude, SMTP and IMAP
 cd profiles/aiesec-manchester
 scoutkin doctor --live
 
-# 5. start
+# 6. start
 scoutkin run                                           # open http://127.0.0.1:8765, press Start loop
 ```
 
@@ -41,8 +45,8 @@ Want a rehearsal first? Set `sending.dry_run: true` in `config.yaml`: approved e
 - Searches the four areas in rotation using OpenStreetMap. Coverage of offices there is patchy, so add
   companies you find elsewhere (LinkedIn, Companies House, events) with `scoutkin import companies.csv`
   or the Add box on the Prospects page.
-- Skips everyone on the do-not-contact list in `config.yaml` (`exclude_names`). The companies you've
-  already emailed are on it; add more as you go. Anyone who replies "no thanks" or asks to stop is never
+- Skips everyone on the do-not-contact list (`exclude_names` in your `config.local.yaml`). Add the
+  companies you've already emailed there. Anyone who replies "no thanks" or asks to stop is never
   emailed again.
 - Sends at most 20 emails a day, weekdays 9am to 5pm UK time, and one follow-up after 5 days with no reply
   (also waiting for your approval).

@@ -1,10 +1,12 @@
 # Scoutkin profile: AIESEC in Manchester, Incoming Global Talent (IGT) outreach to SMEs in the North West
 # and West Yorkshire. Run it from this folder:   cd profiles/aiesec-manchester && scoutkin run
-# Secrets never go in this file. Export them in your terminal:
+# Your name, email and do-not-contact list go in config.local.yaml next to this file (never uploaded):
+#   copy config.local.example.yaml to config.local.yaml and fill it in.
+# Secrets never go in either file. Export them in your terminal:
 #   ANTHROPIC_API_KEY, SCOUTKIN_SMTP_PASSWORD (and SCOUTKIN_IMAP_PASSWORD if different)
 
 business:
-  sender_name: "Callista J Ramadhany"
+  sender_name: ""                        # set in config.local.yaml
   sender_title: "Incoming Global Talent Member"
   sender_company: "AIESEC in Manchester"
   what_i_sell: >
@@ -49,16 +51,8 @@ discovery:
     - "office=telecommunication"
   max_per_run: 25
   min_queue: 10
-  user_agent_contact: "callista.rahmadhany@manchester.aiesec.co.uk"
-  # Already contacted by hand: never email these again. Add more as you go.
-  exclude_names:
-    - "SwiftCloud"
-    - "DePuy Synthes"
-    - "Adventoris"
-    - "Optalysys"
-    - "Rev F Marketing"
-    - "Optimo Business"
-    - "Aire Logic"
+  user_agent_contact: ""                 # set in config.local.yaml
+  exclude_names: []                      # your do-not-contact list: set in config.local.yaml
   exclude_domains: []
 
 claude:
@@ -79,7 +73,7 @@ email:
   max_subject_chars: 60
   max_links: 1
   ban_em_dash: true
-  fallback_name: "{{business_name}} team"     # "Dear Optalysys team," when no contact name is found
+  fallback_name: "{{business_name}} team"     # "Dear Acme Robotics team," when no contact name is found
   require_footer: true
   require_address: false                      # UK B2B email needs a clear sender and opt-out, not a postal address
   footer: 'If this isn''t relevant right now, just reply "no thanks" and I won''t email again.'
@@ -121,8 +115,8 @@ sending:
 smtp:
   host: smtp.gmail.com
   port: 587
-  username: "callista.rahmadhany@manchester.aiesec.co.uk"
-  from_address: "callista.rahmadhany@manchester.aiesec.co.uk"
+  username: ""                           # set in config.local.yaml
+  from_address: ""
   starttls: true
   use_ssl: false
 
@@ -130,7 +124,7 @@ imap:
   enabled: true
   host: imap.gmail.com
   port: 993
-  username: "callista.rahmadhany@manchester.aiesec.co.uk"
+  username: ""                           # set in config.local.yaml
   folder: INBOX
 
 agent:

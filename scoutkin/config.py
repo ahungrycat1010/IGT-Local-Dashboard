@@ -109,6 +109,11 @@ def load_config(path: str | Path | None = "config.yaml") -> dict:
         p = Path(path)
         root = p.resolve().parent
         data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        # personal settings (name, email, do-not-contact list) live in config.local.yaml next to it,
+        # which is gitignored, so a shared config.yaml can be committed without them
+        local = p.with_name(p.stem + ".local" + p.suffix)
+        if local.exists():
+            data = _merge(data, yaml.safe_load(local.read_text(encoding="utf-8")) or {})
     cfg = _merge(DEFAULTS, data)
     cfg["_root"] = str(root)
     cfg["_secrets"] = {
