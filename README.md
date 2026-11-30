@@ -40,6 +40,10 @@ companies, `.example` addresses): the sky, Scoutkin, the ladybugs and every page
 off. Serve the folder with any static host (e.g. GitHub Pages, or `python -m http.server` inside `demo/`).
 Rebuild it after changing the dashboard with `python scripts/build_demo.py`.
 
+**Deploy the demo to Vercel:** import this repository at vercel.com (Add New → Project) and press Deploy.
+`vercel.json` points Vercel at the `demo/` folder, with nothing to install or build. Every push to `main`
+redeploys it. Only the demo goes on Vercel; the real agent needs an always-on machine and runs locally.
+
 ## Quick start
 
 ```bash
